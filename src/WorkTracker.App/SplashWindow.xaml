@@ -1,0 +1,49 @@
+<Window x:Class="WorkTracker.App.SplashWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Width="400" Height="230"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        FontFamily="Segoe UI Variable Text, Segoe UI, Yu Gothic UI">
+    <Border Background="#FFFFFF" BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="10" Margin="12">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Opacity="0.14" Color="#000000"/>
+        </Border.Effect>
+        <Grid Margin="28,22,28,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Image x:Name="LogoImage" Width="56" Height="56"
+                       RenderOptions.BitmapScalingMode="HighQuality"
+                       SnapsToDevicePixels="True"
+                       HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                <TextBlock Text="Work Tracker" FontSize="22" FontWeight="SemiBold"
+                           FontFamily="Segoe UI Variable Display, Segoe UI, Yu Gothic UI"
+                           Foreground="#1A1A1A" HorizontalAlignment="Center"/>
+                <TextBlock Text="Made for Nippon Koei" FontSize="13" FontWeight="Medium"
+                           Foreground="#005FB8" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <ProgressBar Grid.Row="1" IsIndeterminate="True" Height="3" BorderThickness="0"
+                         Background="#E8EFF7" Foreground="#005FB8" Margin="20,4,20,8"/>
+
+            <TextBlock Grid.Row="2" x:Name="AuthorText" Text="Subhodeep Dey"
+                       FontSize="11" Foreground="#6B7280"
+                       HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                       Margin="0,0,-10,-2"/>
+        </Grid>
+    </Border>
+</Window>
