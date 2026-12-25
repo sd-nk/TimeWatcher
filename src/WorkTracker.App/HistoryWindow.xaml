@@ -4,7 +4,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  Title="{Binding Loc.History}"
                  Icon="pack://application:,,,/Assets/app.ico"
-                 Width="1020" Height="600"
+                 Width="1020" Height="600" MinWidth="860" MinHeight="420"
                  WindowStartupLocation="CenterOwner"
                  ExtendsContentIntoTitleBar="True"
                  WindowCornerPreference="Round"
@@ -75,15 +75,15 @@
                         BorderThickness="0,0,0,1" Padding="16,9">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="95"/>
-                            <ColumnDefinition Width="60"/>
-                            <ColumnDefinition Width="60"/>
-                            <ColumnDefinition Width="120"/>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="120"/>
-                            <ColumnDefinition Width="70"/>
-                            <ColumnDefinition Width="80"/>
-                            <ColumnDefinition Width="1.5*"/>
+                            <ColumnDefinition Width="0.9*"/>
+                            <ColumnDefinition Width="0.55*"/>
+                            <ColumnDefinition Width="0.55*"/>
+                            <ColumnDefinition Width="1.1*"/>
+                            <ColumnDefinition Width="1.7*"/>
+                            <ColumnDefinition Width="1.2*"/>
+                            <ColumnDefinition Width="0.6*"/>
+                            <ColumnDefinition Width="0.7*"/>
+                            <ColumnDefinition Width="1.4*"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="{Binding Loc.Date}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}"/>
                         <TextBlock Grid.Column="1" Text="{Binding Loc.StartTime}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}"/>
@@ -99,10 +99,8 @@
 
                 <ListView Grid.Row="1" x:Name="Grid1" SelectionMode="Extended" BorderThickness="0"
                           Background="Transparent" HorizontalContentAlignment="Stretch"
-                          VirtualizingPanel.IsVirtualizing="True"
-                          VirtualizingPanel.IsVirtualizingWhenGrouping="True"
-                          VirtualizingPanel.VirtualizationMode="Recycling"
-                          ScrollViewer.CanContentScroll="True">
+                          VirtualizingPanel.IsVirtualizing="False"
+                          ScrollViewer.CanContentScroll="False">
                     <ListView.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
@@ -140,15 +138,15 @@
                         <DataTemplate>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="95"/>
-                                    <ColumnDefinition Width="60"/>
-                                    <ColumnDefinition Width="60"/>
-                                    <ColumnDefinition Width="120"/>
-                                    <ColumnDefinition Width="2*"/>
-                                    <ColumnDefinition Width="120"/>
-                                    <ColumnDefinition Width="70"/>
-                                    <ColumnDefinition Width="80"/>
-                                    <ColumnDefinition Width="1.5*"/>
+                                    <ColumnDefinition Width="0.9*"/>
+                                    <ColumnDefinition Width="0.55*"/>
+                                    <ColumnDefinition Width="0.55*"/>
+                                    <ColumnDefinition Width="1.1*"/>
+                                    <ColumnDefinition Width="1.7*"/>
+                                    <ColumnDefinition Width="1.2*"/>
+                                    <ColumnDefinition Width="0.6*"/>
+                                    <ColumnDefinition Width="0.7*"/>
+                                    <ColumnDefinition Width="1.4*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="{Binding Date}" FontSize="13" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource InkSecondary}"/>
                                 <TextBlock Grid.Column="1" Text="{Binding Start}" FontSize="13" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource InkPrimary}"/>

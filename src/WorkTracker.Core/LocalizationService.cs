@@ -71,6 +71,14 @@ public sealed class Loc : INotifyPropertyChanged
     public string ResetTask => this["reset_task"];
     public string ResetAll => this["reset_all"];
     public string ManageCatProj => this["manage_cat_proj"];
+    public string ViewCumulative => this["view_cumulative"];
+    public string ViewDaily => this["view_daily"];
+    public string TodayBtn => this["today_btn"];
+    public string PrevDay => this["prev_day"];
+    public string NextDay => this["next_day"];
+    public string DayTotal => this["day_total"];
+    public string WeekTotal => this["week_total"];
+    public string EditElapsedHint => this["edit_elapsed_hint"];
 
     public void Load(string language, Action<string, string> persist)
     {

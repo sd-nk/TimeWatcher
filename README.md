@@ -9,9 +9,12 @@ Made for **Nippon Koei** · Created by **Subhodeep Dey (デイ シュボディ�
 ## Features
 
 - **Single-Active Stopwatch**: Start, pause, and switch between tasks with one click—starting a new task automatically pauses the previous one.
+- **Flexible Task Entry**: Add a task when any one of Category, Job / Task, or Project is filled in.
 - **Inline Planned Time & Overtime Alert**: Adjust planned minutes inline via `−` / `+` (±5 min) or direct input; elapsed time turns red when it exceeds the planned duration.
-- **Categories & Projects**: Organize work by color-coded categories and projects with clean management dialogs.
-- **Idle Time & Forgotten Timer Detection**: Detects inactivity (configurable threshold) and lets you classify intervals as *Break*, *Meeting / Outside*, or *Was working*. Recovers long-running or interrupted timers safely via SQLite heartbeats.
+- **Editable Elapsed Time**: Click a row's elapsed time and type the correct value (e.g. `1:30:00`, `1:30` or `45` minutes) to change today's elapsed time manually.
+- **Linked Categories & Projects**: Register a work category and project as a pair (one side alone is also OK). Selecting either one in the timer entry bar fills the linked one automatically.
+- **Continuous Tracking**: Time keeps counting while a timer runs, even when the PC is idle. Long-running timers are recovered safely via SQLite heartbeats.
+- **Accumulated & Daily Views**: Switch between today's accumulated task totals and a per-day screen with a week day strip, day totals, and week totals.
 - **History & Manual Sessions**: Filter sessions by Today, Yesterday, This Week, This Month, All Time, or Custom Range, search by keyword, and add, edit, or delete entries.
 - **Interactive Analytics Graphs**:
   - Daily Working Time (bar chart)

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Windows;
 using System.Windows.Media.Imaging;
 
@@ -10,14 +9,6 @@ public partial class SplashWindow : Window
     {
         InitializeComponent();
         LoadHighResLogo();
-        SetLanguage(CultureInfo.CurrentUICulture.Name);
-    }
-
-    public void SetLanguage(string language)
-    {
-        AuthorText.Text = language.StartsWith("ja", StringComparison.OrdinalIgnoreCase)
-            ? "デイ シュボディープ"
-            : "Subhodeep Dey";
     }
 
     private void LoadHighResLogo()

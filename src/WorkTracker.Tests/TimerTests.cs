@@ -1,3 +1,4 @@
+using WorkTracker.Core;
 using WorkTracker.Core.Services;
 using WorkTracker.Data;
 using Xunit;
@@ -128,6 +129,52 @@ public sealed class TimerTests : IDisposable
         Assert.Equal(0, (await _tasks.ListActiveWithElapsedAsync(today)).Single(x => x.TaskId == b.TaskId).CompletedSeconds);
         Assert.Equal(3600, (await _tasks.ListActiveWithElapsedAsync(yesterday)).Single(x => x.TaskId == a.TaskId).CompletedSeconds);
         Assert.Equal(3600, (await _tasks.ListActiveWithElapsedAsync(yesterday)).Single(x => x.TaskId == b.TaskId).CompletedSeconds);
+    }
+
+    [Theory]
+    [InlineData("1:30:00", 5400)]
+    [InlineData("0:45", 2700)]
+    [InlineData("90", 5400)]
+    [InlineData("45", 2700)]
+    [InlineData("2:00", 7200)]
+    public void TryParseElapsed_AcceptsValidFormats(string text, long expected)
+    {
+        Assert.True(Util.TryParseElapsed(text, out var seconds));
+        Assert.Equal(expected, seconds);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("abc")]
+    [InlineData("1:99:00")]
+    [InlineData("1:2:3:4")]
+    [InlineData("-5")]
+    public void TryParseElapsed_RejectsInvalidText(string text)
+    {
+        Assert.False(Util.TryParseElapsed(text, out _));
+    }
+
+    [Fact]
+    public async Task SetTaskElapsedForDay_ReplacesOnlyThatTaskAndDay()
+    {
+        var a = await _tasks.UpsertByNameAsync("ManualA", null, null, null, null);
+        var b = await _tasks.UpsertByNameAsync("ManualB", null, null, null, null);
+        var today = DateTime.Now.Date;
+        var yesterday = today.AddDays(-1);
+        var history = new HistoryService(_entries, _tasks);
+
+        await _entries.AddManualAsync(a.TaskId, today.AddHours(1).ToUniversalTime(), today.AddHours(1).AddMinutes(10).ToUniversalTime());
+        await _entries.AddManualAsync(a.TaskId, yesterday.AddHours(9).ToUniversalTime(), yesterday.AddHours(10).ToUniversalTime());
+        await _entries.AddManualAsync(b.TaskId, today.AddHours(2).ToUniversalTime(), today.AddHours(2).AddMinutes(5).ToUniversalTime());
+
+        await history.SetTaskElapsedForDayAsync(a.TaskId, today, 5400);
+
+        Assert.Equal(5400, (await _tasks.ListActiveWithElapsedAsync(today)).Single(x => x.TaskId == a.TaskId).CompletedSeconds);
+        Assert.Equal(300, (await _tasks.ListActiveWithElapsedAsync(today)).Single(x => x.TaskId == b.TaskId).CompletedSeconds);
+        Assert.Equal(3600, (await _tasks.ListActiveWithElapsedAsync(yesterday)).Single(x => x.TaskId == a.TaskId).CompletedSeconds);
+
+        await history.SetTaskElapsedForDayAsync(a.TaskId, today, 0);
+        Assert.Equal(0, (await _tasks.ListActiveWithElapsedAsync(today)).Single(x => x.TaskId == a.TaskId).CompletedSeconds);
     }
 
     public void Dispose()

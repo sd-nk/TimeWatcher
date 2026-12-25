@@ -121,6 +121,149 @@ public sealed class ReportAndRepoTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task PairService_SavesCategoryAndProjectTogether_AndEitherAloneWorks()
+    {
+        var cats = new CategoryRepo(_db);
+        var projs = new ProjectRepo(_db);
+        var pairs = new PairService(cats, projs);
+
+        // both sides -> linked pair
+        var (cid, pid) = await pairs.SavePairAsync("DS27H5025", "Project Alpha", "#005FB8");
+        Assert.NotNull(cid);
+        Assert.NotNull(pid);
+        var linked = (await projs.ListActiveAsync()).Single(p => p.ProjectId == pid);
+        Assert.Equal(cid, linked.CategoryId);
+        Assert.Equal("DS27H5025", linked.CategoryName);
+
+        // category only is accepted
+        var (cid2, pid2) = await pairs.SavePairAsync("DS27H5029", null, "#0F7B0F");
+        Assert.NotNull(cid2);
+        Assert.Null(pid2);
+
+        // project only is accepted
+        var (cid3, pid3) = await pairs.SavePairAsync(null, "Solo Project", "#CA5010");
+        Assert.Null(cid3);
+        Assert.NotNull(pid3);
+        Assert.Null((await projs.ListActiveAsync()).Single(p => p.ProjectId == pid3).CategoryId);
+
+        // a category links to only one project, and a project re-links to a new category
+        var (cid4, _) = await pairs.SavePairAsync("DS27H5031", "Project Alpha", "#C42B1C");
+        var alpha = (await projs.ListActiveAsync()).Single(p => p.ProjectId == pid);
+        Assert.Equal(cid4, alpha.CategoryId);
+        Assert.Equal("DS27H5031", alpha.CategoryName);
+
+        await pairs.SavePairAsync("DS27H5031", "Project Beta", "#8764B8");
+        alpha = (await projs.ListActiveAsync()).Single(p => p.ProjectId == pid);
+        Assert.Null(alpha.CategoryId);
+    }
+
+    [Fact]
+    public async Task YesterdayEntries_AppearInHistoryRangeQuery_AndCsvExport()
+    {
+        var tasks = new TaskRepo(_db);
+        var entries = new EntryRepo(_db);
+        var history = new HistoryService(entries, tasks);
+        var export = new ExportService(entries);
+
+        var task = await tasks.UpsertByNameAsync("YesterdayTask", null, null, null, null);
+        var now = DateTime.Now;
+        var yStart = now.Date.AddDays(-1).AddHours(10);
+        await entries.AddManualAsync(task.TaskId, yStart.ToUniversalTime(), yStart.AddMinutes(45).ToUniversalTime());
+        var todayStart = now.Date.AddMinutes(1);
+        await entries.AddManualAsync(task.TaskId, todayStart.ToUniversalTime(), todayStart.AddMinutes(10).ToUniversalTime());
+
+        // "Yesterday" filter range used by the History window
+        var yRows = await history.QueryAsync(
+            now.Date.AddDays(-1).ToUniversalTime(), now.Date.ToUniversalTime(), null);
+        Assert.Single(yRows);
+        Assert.Equal(2700, yRows[0].DurationSeconds);
+
+        // "All Time" export must contain yesterday's date.
+        var csv = Path.Combine(Path.GetTempPath(), $"wt_hist_{Guid.NewGuid():N}.csv");
+        try
+        {
+            await export.ExportCsvAsync(null, null, csv);
+            var text = File.ReadAllText(csv, Encoding.UTF8);
+            Assert.Contains(now.Date.AddDays(-1).ToString("yyyy-MM-dd"), text);
+            Assert.Contains("YesterdayTask", text);
+        }
+        finally
+        {
+            try { File.Delete(csv); } catch { }
+        }
+    }
+
+    [Fact]
+    public async Task PairRename_UpdatesNamesInHistoryAndExport_AndRejectsDuplicateNames()
+    {
+        var cats = new CategoryRepo(_db);
+        var projs = new ProjectRepo(_db);
+        var tasks = new TaskRepo(_db);
+        var entries = new EntryRepo(_db);
+        var pairs = new PairService(cats, projs);
+        var history = new HistoryService(entries, tasks);
+        var export = new ExportService(entries);
+
+        var (cid, pid) = await pairs.SavePairAsync("OldCat", "OldProj", "#005FB8");
+        var task = await tasks.UpsertByNameAsync("Task1", cid, pid, null, null);
+        var now = DateTime.UtcNow;
+        await entries.AddManualAsync(task.TaskId, now.AddMinutes(-30), now);
+
+        // Rename both sides of the pair.
+        Assert.Equal(PairRenameResult.Renamed,
+            await pairs.RenamePairAsync(cid, "NewCat", pid, "NewProj"));
+
+        // History and export read names through the relation, so they show the new names.
+        var rows = await history.QueryAsync(null, null, null);
+        Assert.Single(rows);
+        Assert.Equal("NewCat", rows[0].CategoryName);
+        Assert.Equal("NewProj", rows[0].ProjectName);
+
+        var csv = Path.Combine(Path.GetTempPath(), $"wt_ren_{Guid.NewGuid():N}.csv");
+        try
+        {
+            await export.ExportCsvAsync(null, null, csv);
+            var text = File.ReadAllText(csv, Encoding.UTF8);
+            Assert.Contains("NewCat", text);
+            Assert.Contains("NewProj", text);
+            Assert.DoesNotContain("OldCat", text);
+            Assert.DoesNotContain("OldProj", text);
+        }
+        finally
+        {
+            try { File.Delete(csv); } catch { }
+        }
+
+        // Renaming to an already-used name is rejected and the old name stays.
+        await cats.AddAsync("Taken", "#0F7B0F");
+        Assert.Equal(PairRenameResult.CategoryNameExists,
+            await pairs.RenamePairAsync(cid, "Taken", pid, "NewProj"));
+        Assert.Equal("NewCat", (await history.QueryAsync(null, null, null))[0].CategoryName);
+    }
+
+    [Fact]
+    public async Task CategoryWithoutHistory_CanBeDeactivated_AndHistoryStillShowsItsName()
+    {
+        var cats = new CategoryRepo(_db);
+        var tasks = new TaskRepo(_db);
+        var entries = new EntryRepo(_db);
+        var history = new HistoryService(entries, tasks);
+
+        var cid = await cats.AddAsync("UnusedCat", "#005FB8");
+        var task = await tasks.UpsertByNameAsync("NoHistoryTask", cid, null, null, null);
+
+        // No time entries exist, yet the task references the category.
+        await cats.DeactivateAsync(cid);
+        Assert.Empty(await cats.ListActiveAsync());
+        Assert.True(await cats.NameExistsAsync("UnusedCat", null));
+
+        // A deactivated category still resolves its name for old records.
+        var now = DateTime.UtcNow;
+        await entries.AddManualAsync(task.TaskId, now.AddMinutes(-10), now);
+        Assert.Equal("UnusedCat", (await history.QueryAsync(null, null, null))[0].CategoryName);
+    }
+
     public void Dispose()
     {
         try { File.Delete(_db.DbPath); } catch { }

@@ -38,11 +38,12 @@ public sealed class CategoryRepo(SqliteStore db) : ICategoryRepo
         return (await c.QueryAsync<Category>("SELECT * FROM Categories WHERE IsActive=1 ORDER BY Name")).ToList();
     }
 
-    public async Task<bool> IsInUseAsync(long id)
+    public async Task<bool> NameExistsAsync(string name, long? exceptId)
     {
         using var c = db.Open();
         return await c.ExecuteScalarAsync<long>(
-            "SELECT COUNT(*) FROM Tasks WHERE CategoryId=@id", new { id }) > 0;
+            "SELECT COUNT(*) FROM Categories WHERE Name=@n AND (@except IS NULL OR CategoryId<>@except)",
+            new { n = name, except = exceptId }) > 0;
     }
 
     private async Task Exec(string sql, object p)
@@ -73,6 +74,19 @@ public sealed class ProjectRepo(SqliteStore db) : IProjectRepo
             new { n = name, t = DateTime.UtcNow });
     }
 
+    public async Task<Project?> GetByNameAsync(string name)
+    {
+        using var c = db.Open();
+        return await c.QueryFirstOrDefaultAsync<Project>("SELECT * FROM Projects WHERE Name=@n", new { n = name });
+    }
+
+    public Task SetCategoryAsync(long projectId, long? categoryId) =>
+        Exec("UPDATE Projects SET CategoryId=@cid WHERE ProjectId=@id", new { id = projectId, cid = categoryId });
+
+    public Task ClearCategoryAsync(long categoryId, long? exceptProjectId) =>
+        Exec("UPDATE Projects SET CategoryId=NULL WHERE CategoryId=@cid AND (@except IS NULL OR ProjectId<>@except)",
+            new { cid = categoryId, except = exceptProjectId });
+
     public Task RenameAsync(long id, string name) =>
         Exec("UPDATE Projects SET Name=@n WHERE ProjectId=@id", new { id, n = name });
 
@@ -82,14 +96,19 @@ public sealed class ProjectRepo(SqliteStore db) : IProjectRepo
     public async Task<List<Project>> ListActiveAsync()
     {
         using var c = db.Open();
-        return (await c.QueryAsync<Project>("SELECT * FROM Projects WHERE IsActive=1 ORDER BY Name")).ToList();
+        return (await c.QueryAsync<Project>("""
+            SELECT p.*, c.Name AS CategoryName
+            FROM Projects p LEFT JOIN Categories c ON c.CategoryId = p.CategoryId
+            WHERE p.IsActive=1 ORDER BY p.Name
+            """)).ToList();
     }
 
-    public async Task<bool> IsInUseAsync(long id)
+    public async Task<bool> NameExistsAsync(string name, long? exceptId)
     {
         using var c = db.Open();
         return await c.ExecuteScalarAsync<long>(
-            "SELECT COUNT(*) FROM Tasks WHERE ProjectId=@id", new { id }) > 0;
+            "SELECT COUNT(*) FROM Projects WHERE Name=@n AND (@except IS NULL OR ProjectId<>@except)",
+            new { n = name, except = exceptId }) > 0;
     }
 
     private async Task Exec(string sql, object p)

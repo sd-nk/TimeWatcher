@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Win32;
 using WorkTracker.App.ViewModels;
+using WorkTracker.Core;
 using Wpf.Ui.Controls;
 
 namespace WorkTracker.App;
@@ -13,6 +14,10 @@ public partial class MainWindow : FluentWindow
 {
     public MainViewModel Vm { get; } = new();
     private bool _isAddingTask;
+    private bool _isDailyView;
+    private bool _syncingCombos;
+    private string? _autoCatName;
+    private string? _autoProjName;
 
     public MainWindow()
     {
@@ -23,12 +28,15 @@ public partial class MainWindow : FluentWindow
         {
             RefreshCombos();
             UpdateLangButtons();
+            UpdateViewButtons();
         });
         App.ThemeChanged += () => Dispatcher.Invoke(() =>
         {
             UpdateLangButtons();
+            UpdateViewButtons();
             UpdateDeleteButtonState();
             foreach (var r in Vm.Rows) r.RefreshTheme();
+            _ = Vm.Daily.LoadAsync();
         });
 
         PreviewMouseDown += OnWindowPreviewMouseDown;
@@ -37,6 +45,7 @@ public partial class MainWindow : FluentWindow
         Loaded += async (_, _) =>
         {
             UpdateLangButtons();
+            UpdateViewButtons();
             UpdateDeleteButtonState();
             await Vm.RefreshAsync();
             RefreshCombos();
@@ -70,17 +79,128 @@ public partial class MainWindow : FluentWindow
         BtnJa.Foreground = !isEn ? activeFg : idleFg;
     }
 
+    private void UpdateViewButtons()
+    {
+        var activeBg = (Brush)App.Current.Resources["AccentBlue"];
+        var activeHover = (Brush)App.Current.Resources["AccentBlueHover"];
+        var activeFg = Brushes.White;
+        var idleBg = Brushes.Transparent;
+        var idleFg = (Brush)App.Current.Resources["InkSecondary"];
+        var idleHover = (Brush)App.Current.Resources["CardBg"];
+
+        BtnViewCum.Background = !_isDailyView ? activeBg : idleBg;
+        BtnViewCum.MouseOverBackground = !_isDailyView ? activeHover : idleHover;
+        BtnViewCum.Foreground = !_isDailyView ? activeFg : idleFg;
+        BtnViewDaily.Background = _isDailyView ? activeBg : idleBg;
+        BtnViewDaily.MouseOverBackground = _isDailyView ? activeHover : idleHover;
+        BtnViewDaily.Foreground = _isDailyView ? activeFg : idleFg;
+    }
+
+    private void OnViewCumulative(object sender, RoutedEventArgs e) => SetViewMode(false);
+    private void OnViewDaily(object sender, RoutedEventArgs e) => SetViewMode(true);
+
+    private async void SetViewMode(bool daily)
+    {
+        _isDailyView = daily;
+        DailyView.Visibility = daily ? Visibility.Visible : Visibility.Collapsed;
+        HeroCard.Visibility = daily ? Visibility.Collapsed : Visibility.Visible;
+        EntryCard.Visibility = daily ? Visibility.Collapsed : Visibility.Visible;
+        TaskCard.Visibility = daily ? Visibility.Collapsed : Visibility.Visible;
+        UpdateViewButtons();
+        if (daily) await Vm.Daily.LoadAsync();
+        else await Vm.RefreshAsync();
+    }
+
     private void RefreshCombos()
     {
-        var catItems = new List<string> { $"({App.Loc["col_category"]})" };
-        catItems.AddRange(Vm.Categories.Select(c => c.Name));
-        CatBox.ItemsSource = catItems;
-        CatBox.SelectedIndex = 0;
+        _syncingCombos = true;
+        try
+        {
+            var catItems = new List<string> { $"({App.Loc["col_category"]})" };
+            catItems.AddRange(Vm.Categories.Select(c => c.Name));
+            CatBox.ItemsSource = catItems;
+            CatBox.SelectedIndex = 0;
 
-        var projItems = new List<string> { $"({App.Loc["col_project"]})" };
-        projItems.AddRange(Vm.Projects.Select(p => p.Name));
-        ProjBox.ItemsSource = projItems;
-        ProjBox.SelectedIndex = 0;
+            var projItems = new List<string> { $"({App.Loc["col_project"]})" };
+            projItems.AddRange(Vm.Projects.Select(p => p.Name));
+            ProjBox.ItemsSource = projItems;
+            ProjBox.SelectedIndex = 0;
+            _autoCatName = null;
+            _autoProjName = null;
+        }
+        finally
+        {
+            _syncingCombos = false;
+        }
+    }
+
+    // Selecting a category auto-fills its linked project, and the other way round.
+    private void OnCatBoxChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_syncingCombos) return;
+        _autoCatName = null;
+        if (CatBox.SelectedIndex <= 0) return;
+        var name = CatBox.SelectedItem as string;
+        var cat = Vm.Categories.FirstOrDefault(c => c.Name == name);
+        if (cat is null) return;
+        var linked = Vm.Projects.FirstOrDefault(p => p.CategoryId == cat.CategoryId);
+        _syncingCombos = true;
+        try
+        {
+            if (linked is not null)
+            {
+                var idx = ProjBox.Items.Cast<string>().ToList().IndexOf(linked.Name);
+                if (idx > 0)
+                {
+                    ProjBox.SelectedIndex = idx;
+                    _autoProjName = linked.Name;
+                }
+            }
+            else if (_autoProjName is not null && (ProjBox.SelectedItem as string) == _autoProjName)
+            {
+                ProjBox.SelectedIndex = 0;
+                _autoProjName = null;
+            }
+        }
+        finally
+        {
+            _syncingCombos = false;
+        }
+    }
+
+    private void OnProjBoxChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_syncingCombos) return;
+        _autoProjName = null;
+        if (ProjBox.SelectedIndex <= 0) return;
+        var name = ProjBox.SelectedItem as string;
+        var proj = Vm.Projects.FirstOrDefault(p => p.Name == name);
+        _syncingCombos = true;
+        try
+        {
+            if (proj?.CategoryId is long cid)
+            {
+                var cat = Vm.Categories.FirstOrDefault(c => c.CategoryId == cid);
+                if (cat is not null)
+                {
+                    var idx = CatBox.Items.Cast<string>().ToList().IndexOf(cat.Name);
+                    if (idx > 0)
+                    {
+                        CatBox.SelectedIndex = idx;
+                        _autoCatName = cat.Name;
+                    }
+                }
+            }
+            else if (_autoCatName is not null && (CatBox.SelectedItem as string) == _autoCatName)
+            {
+                CatBox.SelectedIndex = 0;
+                _autoCatName = null;
+            }
+        }
+        finally
+        {
+            _syncingCombos = false;
+        }
     }
 
     private void UpdateDeleteButtonState()
@@ -158,6 +278,8 @@ public partial class MainWindow : FluentWindow
         {
             return;
         }
+
+        if (_isDailyView) return;
 
         if (e.Key == Key.Down)
         {
@@ -300,11 +422,11 @@ public partial class MainWindow : FluentWindow
     private async Task AddFromEntryRow()
     {
         if (_isAddingTask) return;
-        var name = TaskBox.Text?.Trim();
-        if (string.IsNullOrWhiteSpace(name)) return;
-
+        var name = TaskBox.Text?.Trim() ?? "";
         var catIdx = CatBox.SelectedIndex - 1;
         var projIdx = ProjBox.SelectedIndex - 1;
+        // Any one of category, task name or project is enough to start tracking.
+        if (name.Length == 0 && catIdx < 0 && projIdx < 0) return;
         int? planned = int.TryParse(PlannedBox.Text?.Trim(), out var p) && p > 0 ? p : null;
         var remarks = RemarksBox.Text;
 
@@ -356,7 +478,6 @@ public partial class MainWindow : FluentWindow
         RefreshCombos();
     }
 
-    private void OnSettings(object s, RoutedEventArgs e) => Dialogs.ShowSettings(this);
     private void OnHelp(object s, RoutedEventArgs e) => Dialogs.ShowHelp(this);
     private void OnAbout(object s, RoutedEventArgs e) => Dialogs.ShowAbout(this);
 
@@ -414,11 +535,9 @@ public partial class MainWindow : FluentWindow
                 App.Svc.Store.Migrate();
             });
 
-            // Reload settings (idle threshold, theme, language) and live task/summary data immediately
-            if (int.TryParse(await App.Svc.Settings.GetAsync("idle_minutes"), out var m))
-                App.Svc.IdleThresholdMinutes = m;
-
+            // Reload live task/summary data immediately
             await Vm.RefreshAsync();
+            await Vm.Daily.LoadAsync();
             RefreshCombos();
             UpdateDeleteButtonState();
 
@@ -441,4 +560,87 @@ public partial class MainWindow : FluentWindow
     private void OnToggleTheme(object s, RoutedEventArgs e) => App.ApplyTheme(!App.IsDarkTheme);
 
     private void OnExit(object s, RoutedEventArgs e) => Close();
+
+    // ----- Daily view handlers -----
+
+    private async void OnDailyPrev(object sender, RoutedEventArgs e) => await Vm.Daily.ShiftAsync(-1);
+    private async void OnDailyNext(object sender, RoutedEventArgs e) => await Vm.Daily.ShiftAsync(1);
+    private async void OnDailyToday(object sender, RoutedEventArgs e) => await Vm.Daily.GoTodayAsync();
+
+    private async void OnDayTabClick(object sender, MouseButtonEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is DayTabVm day) await Vm.Daily.SelectDateAsync(day.Date);
+    }
+
+    private async void OnDailyRowToggle(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is not DailyRowVm row) return;
+        await Task.Run(async () =>
+        {
+            if (row.IsRunning) await App.Svc.Timer.PauseAsync();
+            else await App.Svc.Timer.StartAsync(row.TaskId);
+        });
+    }
+
+    private async void OnDailyRowEdit(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is not DailyRowVm row) return;
+        var item = await Task.Run(() => App.Svc.Tasks.GetAsync(row.TaskId));
+        if (item is null) return;
+        if (await Dialogs.ShowEditTaskAsync(this, TaskRowVm.From(item)))
+        {
+            await Vm.Daily.LoadAsync();
+            await Vm.RefreshAsync();
+        }
+    }
+
+    // ----- Manual elapsed editing -----
+
+    private void OnElapsedBoxGotFocus(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.TextBox tb && tb.DataContext is TaskRowVm row)
+        {
+            row.IsEditingElapsed = true;
+            row.ElapsedEditStartText = tb.Text;
+            tb.SelectAll();
+        }
+    }
+
+    private void OnElapsedBoxLostFocus(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.TextBox tb) _ = CommitElapsedAsync(tb);
+    }
+
+    private void OnElapsedBoxKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.Enter or Key.Escape)
+        {
+            e.Handled = true;
+            if (sender is System.Windows.Controls.TextBox tb && e.Key == Key.Escape && tb.DataContext is TaskRowVm row)
+            {
+                tb.Text = row.ElapsedText;
+            }
+            Keyboard.ClearFocus();
+            RootGrid.Focus();
+        }
+    }
+
+    private async Task CommitElapsedAsync(System.Windows.Controls.TextBox tb)
+    {
+        if (tb.DataContext is not TaskRowVm row) return;
+        row.IsEditingElapsed = false;
+        var text = tb.Text?.Trim() ?? "";
+        // Unchanged (or the user only focused the box) -> just restore the live display.
+        if (text == row.ElapsedEditStartText || text == row.ElapsedText)
+        {
+            tb.Text = row.ElapsedText;
+            return;
+        }
+        if (!Util.TryParseElapsed(text, out var seconds))
+        {
+            tb.Text = row.ElapsedText;
+            return;
+        }
+        await Vm.SetElapsedAsync(row, seconds);
+    }
 }

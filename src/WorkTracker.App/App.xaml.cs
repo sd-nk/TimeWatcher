@@ -45,7 +45,6 @@ public partial class App : Application
         });
 
         Loc.Load(lang, (k, v) => _ = settings.SetAsync(k, v));
-        splash.SetLanguage(lang);
         Svc = new AppServices(store, settings);
         ApplyTheme(theme == "dark", persist: false);
 
@@ -142,14 +141,12 @@ public sealed class AppServices
     public ProjectRepo Projs { get; }
     public TimerService Timer { get; }
     public TaskService Tasks { get; }
+    public PairService Pairs { get; }
     public HistoryService History { get; }
     public ReportService Reports { get; }
     public ExportService Export { get; }
     public BackupService Backup { get; }
-    public IdleDetectionService Idle { get; }
     public SettingsRepo Settings { get; }
-    public IdleRepo Idles { get; }
-    public int IdleThresholdMinutes { get; set; } = 5;
 
     public AppServices(SqliteStore store, SettingsRepo settings)
     {
@@ -160,31 +157,23 @@ public sealed class AppServices
         var tasks = new TaskRepo(store);
         var entries = new EntryRepo(store);
         var tstate = new TimerStateRepo(store);
-        Idles = new IdleRepo(store);
         Timer = new TimerService(tasks, entries, tstate);
         Tasks = new TaskService(tasks, Cats, Projs);
+        Pairs = new PairService(Cats, Projs);
         History = new HistoryService(entries, tasks);
         Reports = new ReportService(entries);
         Export = new ExportService(entries);
         Backup = new BackupService(store.DbPath);
-        Idle = new IdleDetectionService(Timer, Idles, () => IdleThresholdMinutes);
-        if (int.TryParse(settings.GetAsync("idle_minutes").GetAwaiter().GetResult(), out var m))
-        {
-            IdleThresholdMinutes = m;
-        }
     }
 
     public void StartBackgroundLoops(Dispatcher dispatcher)
     {
         _ = Loop(30, async () => await Timer.HeartbeatAsync());
-        _ = Loop(5, async () => await Idle.TickAsync());
         _ = Loop(600, async () =>
         {
             var e = await Timer.DetectForgottenAsync(12);
             if (e is not null) dispatcher.Invoke(() => Dialogs.ShowForgotten(Application.Current.MainWindow, e));
         });
-
-        Idle.IdleDetected += p => dispatcher.Invoke(() => Dialogs.ShowIdle(Application.Current.MainWindow, p));
     }
 
     private static async Task Loop(int seconds, Func<Task> body)

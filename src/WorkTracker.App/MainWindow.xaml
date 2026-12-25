@@ -5,7 +5,7 @@
                  Title="Work Tracker"
                  Icon="pack://application:,,,/Assets/app.ico"
                  Width="1060" Height="650"
-                 MinWidth="880" MinHeight="520"
+                 MinWidth="740" MinHeight="500"
                  WindowStartupLocation="CenterScreen"
                  ExtendsContentIntoTitleBar="True"
                  WindowCornerPreference="Round"
@@ -35,14 +35,35 @@
         <!-- Command Bar / Top Toolbar -->
         <Border Grid.Row="1" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource DividerBrush}"
                 BorderThickness="0,1,0,1" Padding="14,5">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                    <!-- Cumulative / Daily view switch -->
+                    <Border Background="{DynamicResource PillBg}" CornerRadius="6" Padding="2" VerticalAlignment="Center" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:Button x:Name="BtnViewCum" Content="{Binding Vm.Loc.ViewCumulative}" Click="OnViewCumulative"
+                                       Height="26" Padding="11,0" CornerRadius="4" FontSize="12" FontWeight="SemiBold"
+                                       BorderThickness="0" Margin="0,0,2,0"/>
+                            <ui:Button x:Name="BtnViewDaily" Content="{Binding Vm.Loc.ViewDaily}" Click="OnViewDaily"
+                                       Height="26" Padding="11,0" CornerRadius="4" FontSize="12" FontWeight="SemiBold"
+                                       BorderThickness="0"/>
+                        </StackPanel>
+                    </Border>
 
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <ui:Button Appearance="Transparent" Click="OnFileMenuClick" Height="30" Padding="9,0" CornerRadius="4">
+                    <!-- Bilingual Switcher -->
+                    <Border Background="{DynamicResource PillBg}" CornerRadius="6" Padding="2" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:Button x:Name="BtnEn" Content="{Binding Vm.Loc.LangEn}" Click="OnLangEn"
+                                       Height="26" Padding="11,0" CornerRadius="4" FontSize="12" FontWeight="SemiBold"
+                                       BorderThickness="0" Margin="0,0,2,0"/>
+                            <ui:Button x:Name="BtnJa" Content="{Binding Vm.Loc.LangJa}" Click="OnLangJa"
+                                       Height="26" Padding="11,0" CornerRadius="4" FontSize="12" FontWeight="SemiBold"
+                                       BorderThickness="0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <ui:Button Appearance="Transparent" Click="OnFileMenuClick" Height="30" Padding="9,0" CornerRadius="4" Margin="0,2">
                         <ui:Button.Content>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <ui:SymbolIcon Symbol="Folder20" FontSize="15" Foreground="{DynamicResource InkSecondary}" Margin="0,0,6,0"/>
@@ -57,7 +78,6 @@
                                 <Separator/>
                                 <MenuItem Header="{Binding Vm.Loc.ThemeToggle}" Click="OnToggleTheme"/>
                                 <MenuItem Header="{Binding Vm.Loc.ManageProjects}" Click="OnManageProjects"/>
-                                <MenuItem Header="{Binding Vm.Loc.Settings}" Click="OnSettings"/>
                                 <MenuItem Header="{Binding Vm.Loc.Mini}" Click="OnMini"/>
                                 <Separator/>
                                 <MenuItem Header="{Binding Vm.Loc.ResetAll}" Click="OnResetAll"/>
@@ -67,71 +87,59 @@
                         </ui:Button.ContextMenu>
                     </ui:Button>
 
-                    <Border Style="{StaticResource ToolbarSeparatorStyle}"/>
+                    <Border Style="{StaticResource ToolbarSeparatorStyle}" Margin="6,2"/>
 
-                    <ui:Button Appearance="Transparent" Click="OnManageCategories" Height="30" Padding="9,0" CornerRadius="4" Margin="0,0,2,0">
+                    <ui:Button Appearance="Transparent" Click="OnManageCategories" Height="30" Padding="9,0" CornerRadius="4" Margin="0,2,2,2">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:SymbolIcon Symbol="Tag20" FontSize="15" Foreground="{DynamicResource InkSecondary}" Margin="0,0,6,0"/>
                             <TextBlock Text="{Binding Vm.Loc.CatProject}" FontSize="13" Foreground="{DynamicResource InkPrimary}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ui:Button>
 
-                    <ui:Button x:Name="BtnDeleteTask" Appearance="Transparent" Click="OnDeleteTask" Height="30" Padding="9,0" CornerRadius="4">
+                    <ui:Button x:Name="BtnDeleteTask" Appearance="Transparent" Click="OnDeleteTask" Height="30" Padding="9,0" CornerRadius="4" Margin="0,2">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:SymbolIcon x:Name="IconDeleteTask" Symbol="Delete20" FontSize="15" Foreground="{DynamicResource InkSecondary}" Margin="0,0,6,0"/>
                             <TextBlock x:Name="TextDeleteTask" Text="{Binding Vm.Loc.Delete}" FontSize="13" Foreground="{DynamicResource InkPrimary}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ui:Button>
 
-                    <Border Style="{StaticResource ToolbarSeparatorStyle}"/>
+                    <Border Style="{StaticResource ToolbarSeparatorStyle}" Margin="6,2"/>
 
-                    <ui:Button Appearance="Transparent" Click="OnHistory" Height="30" Padding="9,0" CornerRadius="4" Margin="0,0,2,0">
+                    <ui:Button Appearance="Transparent" Click="OnHistory" Height="30" Padding="9,0" CornerRadius="4" Margin="0,2,2,2">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:SymbolIcon Symbol="History20" FontSize="15" Foreground="{DynamicResource InkSecondary}" Margin="0,0,6,0"/>
                             <TextBlock Text="{Binding Vm.Loc.History}" FontSize="13" Foreground="{DynamicResource InkPrimary}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ui:Button>
 
-                    <ui:Button Appearance="Transparent" Click="OnGraph" Height="30" Padding="9,0" CornerRadius="4">
+                    <ui:Button Appearance="Transparent" Click="OnGraph" Height="30" Padding="9,0" CornerRadius="4" Margin="0,2">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:SymbolIcon Symbol="DataBarVertical20" FontSize="15" Foreground="{DynamicResource InkSecondary}" Margin="0,0,6,0"/>
                             <TextBlock Text="{Binding Vm.Loc.Graph}" FontSize="13" Foreground="{DynamicResource InkPrimary}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ui:Button>
 
-                    <Border Style="{StaticResource ToolbarSeparatorStyle}"/>
+                    <Border Style="{StaticResource ToolbarSeparatorStyle}" Margin="6,2"/>
 
-                    <ui:Button Appearance="Transparent" Click="OnHelp" Height="30" Padding="9,0" CornerRadius="4" Margin="0,0,2,0">
+                    <ui:Button Appearance="Transparent" Click="OnHelp" Height="30" Padding="9,0" CornerRadius="4" Margin="0,2,2,2">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:SymbolIcon Symbol="QuestionCircle20" FontSize="15" Foreground="{DynamicResource InkSecondary}" Margin="0,0,6,0"/>
                             <TextBlock Text="{Binding Vm.Loc.Help}" FontSize="13" Foreground="{DynamicResource InkPrimary}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ui:Button>
 
-                    <ui:Button Appearance="Transparent" Click="OnAbout" Height="30" Padding="9,0" CornerRadius="4">
+                    <ui:Button Appearance="Transparent" Click="OnAbout" Height="30" Padding="9,0" CornerRadius="4" Margin="0,2">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:SymbolIcon Symbol="Info20" FontSize="15" Foreground="{DynamicResource InkSecondary}" Margin="0,0,6,0"/>
                             <TextBlock Text="{Binding Vm.Loc.About}" FontSize="13" Foreground="{DynamicResource InkPrimary}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </ui:Button>
-                </StackPanel>
-
-                <!-- Bilingual Switcher -->
-                <Border Grid.Column="1" Background="{DynamicResource PillBg}" CornerRadius="6" Padding="2" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal">
-                        <ui:Button x:Name="BtnEn" Content="{Binding Vm.Loc.LangEn}" Click="OnLangEn"
-                                   Height="26" Padding="11,0" CornerRadius="4" FontSize="12" FontWeight="SemiBold"
-                                   BorderThickness="0" Margin="0,0,2,0"/>
-                        <ui:Button x:Name="BtnJa" Content="{Binding Vm.Loc.LangJa}" Click="OnLangJa"
-                                   Height="26" Padding="11,0" CornerRadius="4" FontSize="12" FontWeight="SemiBold"
-                                   BorderThickness="0"/>
-                    </StackPanel>
-                </Border>
-            </Grid>
+                </WrapPanel>
+            </DockPanel>
         </Border>
 
         <!-- Hero Stopwatch Card -->
-        <Border Grid.Row="2" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
+        <Border x:Name="HeroCard" Grid.Row="2" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                 BorderThickness="1" CornerRadius="8" Margin="16,12,16,10" Padding="18,14">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -175,34 +183,34 @@
         </Border>
 
         <!-- Compact Task Entry Bar -->
-        <Border Grid.Row="3" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
+        <Border x:Name="EntryCard" Grid.Row="3" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                 BorderThickness="1" CornerRadius="8" Margin="16,0,16,10" Padding="10,8">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="140"/>
+                    <ColumnDefinition Width="1*"/>
                     <ColumnDefinition Width="8"/>
                     <ColumnDefinition Width="2*"/>
                     <ColumnDefinition Width="8"/>
-                    <ColumnDefinition Width="130"/>
+                    <ColumnDefinition Width="1.2*"/>
                     <ColumnDefinition Width="8"/>
-                    <ColumnDefinition Width="96"/>
+                    <ColumnDefinition Width="0.8*"/>
                     <ColumnDefinition Width="8"/>
                     <ColumnDefinition Width="1.5*"/>
                     <ColumnDefinition Width="8"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <ComboBox Grid.Column="0" x:Name="CatBox" VerticalAlignment="Center"/>
+                <ComboBox Grid.Column="0" x:Name="CatBox" VerticalAlignment="Center" SelectionChanged="OnCatBoxChanged"/>
                 <ui:TextBox Grid.Column="2" x:Name="TaskBox" PlaceholderText="{Binding Vm.Loc.PhTask}"
                             KeyDown="OnTaskBoxKeyDown" VerticalAlignment="Center"/>
-                <ComboBox Grid.Column="4" x:Name="ProjBox" VerticalAlignment="Center"/>
+                <ComboBox Grid.Column="4" x:Name="ProjBox" VerticalAlignment="Center" SelectionChanged="OnProjBoxChanged"/>
                 <ui:TextBox Grid.Column="6" x:Name="PlannedBox" PlaceholderText="60 min" VerticalAlignment="Center"/>
                 <ui:TextBox Grid.Column="8" x:Name="RemarksBox" PlaceholderText="{Binding Vm.Loc.PhRemarks}"
                             KeyDown="OnTaskBoxKeyDown" VerticalAlignment="Center"/>
                 <ui:Button Grid.Column="10" x:Name="BtnAddTask" Click="OnAddSubmitBtn"
                            Background="#0067C0" MouseOverBackground="#005BA6" PressedBackground="#005096"
                            Foreground="White" BorderThickness="0"
-                           Height="32" Padding="14,0" CornerRadius="4" VerticalAlignment="Center">
+                           Height="32" Padding="12,0" CornerRadius="4" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <ui:SymbolIcon Symbol="Add16" Foreground="White" FontSize="14" Margin="0,0,6,0"/>
                         <TextBlock Text="{Binding Vm.Loc.AddTask}" Foreground="White" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -212,7 +220,7 @@
         </Border>
 
         <!-- Main Task Table Card -->
-        <Border Grid.Row="4" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
+        <Border x:Name="TaskCard" Grid.Row="4" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                 BorderThickness="1" CornerRadius="8" Margin="16,0,16,10" ClipToBounds="True">
             <Grid>
                 <Grid.RowDefinitions>
@@ -225,21 +233,21 @@
                         BorderThickness="0,0,0,1" Padding="16,9">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="140"/>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="120"/>
-                            <ColumnDefinition Width="120"/>
-                            <ColumnDefinition Width="90"/>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="1.8*"/>
+                            <ColumnDefinition Width="1.2*"/>
+                            <ColumnDefinition Width="104"/>
+                            <ColumnDefinition Width="102"/>
                             <ColumnDefinition Width="1.5*"/>
-                            <ColumnDefinition Width="56"/>
+                            <ColumnDefinition Width="48"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{Binding Vm.Loc.ColCategory}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Vm.Loc.ColTask}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}"/>
-                        <TextBlock Grid.Column="2" Text="{Binding Vm.Loc.ColProject}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}"/>
-                        <TextBlock Grid.Column="3" Text="{Binding Vm.Loc.ColPlanned}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}"/>
-                        <TextBlock Grid.Column="4" Text="{Binding Vm.Loc.ColElapsed}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}"/>
-                        <TextBlock Grid.Column="5" Text="{Binding Vm.Loc.ColRemarks}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}"/>
-                        <TextBlock Grid.Column="6" Text="{Binding Vm.Loc.ColAction}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="0" Text="{Binding Vm.Loc.ColCategory}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Vm.Loc.ColTask}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Vm.Loc.ColProject}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                        <TextBlock Grid.Column="3" Text="{Binding Vm.Loc.ColPlanned}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="4" Text="{Binding Vm.Loc.ColElapsed}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="5" Text="{Binding Vm.Loc.ColRemarks}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                        <TextBlock Grid.Column="6" Text="{Binding Vm.Loc.ColAction}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                     </Grid>
                 </Border>
 
@@ -247,6 +255,7 @@
                 <ListView Grid.Row="1" x:Name="TaskList" ItemsSource="{Binding Vm.Rows}"
                           SelectionMode="Single" BorderThickness="0" Background="Transparent"
                           HorizontalContentAlignment="Stretch"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                           SelectionChanged="OnTaskSelectionChanged"
                           MouseDoubleClick="OnTaskDoubleClick"
                           VirtualizingPanel.IsVirtualizing="True"
@@ -272,13 +281,13 @@
                         <DataTemplate>
                             <Grid VerticalAlignment="Center">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="140"/>
-                                    <ColumnDefinition Width="2*"/>
-                                    <ColumnDefinition Width="120"/>
-                                    <ColumnDefinition Width="120"/>
-                                    <ColumnDefinition Width="90"/>
+                                    <ColumnDefinition Width="1*"/>
+                                    <ColumnDefinition Width="1.8*"/>
+                                    <ColumnDefinition Width="1.2*"/>
+                                    <ColumnDefinition Width="104"/>
+                                    <ColumnDefinition Width="102"/>
                                     <ColumnDefinition Width="1.5*"/>
-                                    <ColumnDefinition Width="56"/>
+                                    <ColumnDefinition Width="48"/>
                                 </Grid.ColumnDefinitions>
 
                                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
@@ -309,9 +318,18 @@
                                                CornerRadius="4" Padding="0" Appearance="Secondary" FontSize="13"/>
                                 </StackPanel>
 
-                                <TextBlock Grid.Column="4" Text="{Binding ElapsedText}" Foreground="{Binding ElapsedBrush}"
-                                           FontSize="13" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular"
-                                           VerticalAlignment="Center"/>
+                                <!-- Elapsed time: editable manually -->
+                                <Border Grid.Column="4" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource CardBorder}"
+                                        BorderThickness="1" CornerRadius="4" Height="28" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                    <TextBox Text="{Binding ElapsedText, Mode=OneWay}" Width="82" Height="26"
+                                             FontSize="13" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular"
+                                             Foreground="{Binding ElapsedBrush}" CaretBrush="{DynamicResource InkPrimary}"
+                                             VerticalContentAlignment="Center" Padding="6,0"
+                                             Background="Transparent" BorderThickness="0"
+                                             GotKeyboardFocus="OnElapsedBoxGotFocus"
+                                             LostKeyboardFocus="OnElapsedBoxLostFocus"
+                                             KeyDown="OnElapsedBoxKeyDown"/>
+                                </Border>
 
                                 <TextBlock Grid.Column="5" Text="{Binding RemarksDisplay}" FontSize="13" Foreground="{DynamicResource InkSecondary}"
                                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
@@ -327,6 +345,208 @@
                 </ListView>
             </Grid>
         </Border>
+
+        <!-- Daily (per-day) view: switched from the top-right toggle -->
+        <Grid x:Name="DailyView" Grid.Row="2" Grid.RowSpan="4" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Date navigation + week strip -->
+            <Border Grid.Row="0" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
+                    BorderThickness="1" CornerRadius="8" Margin="16,12,16,10" Padding="16,12">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ui:Button Appearance="Secondary" Click="OnDailyPrev" Width="34" Height="32" Padding="0" CornerRadius="4"
+                                       ToolTip="{Binding Vm.Loc.PrevDay}">
+                                <ui:SymbolIcon Symbol="ArrowLeft20" FontSize="14"/>
+                            </ui:Button>
+                            <ui:Button Appearance="Secondary" Click="OnDailyNext" Width="34" Height="32" Padding="0" CornerRadius="4" Margin="6,0,0,0"
+                                       ToolTip="{Binding Vm.Loc.NextDay}">
+                                <ui:SymbolIcon Symbol="ArrowRight20" FontSize="14"/>
+                            </ui:Button>
+                            <ui:Button Appearance="Secondary" Content="{Binding Vm.Loc.TodayBtn}" Click="OnDailyToday"
+                                       Height="32" Padding="12,0" CornerRadius="4" FontSize="12" Margin="8,0,0,0"/>
+                        </StackPanel>
+
+                        <TextBlock Grid.Column="1" Text="{Binding Vm.Daily.Title}" FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource InkPrimary}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" Margin="16,0"/>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Vm.Loc.DayTotal}" FontSize="12" Foreground="{DynamicResource InkSecondary}"
+                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="{Binding Vm.Daily.DayTotalText}" FontSize="18" FontWeight="SemiBold"
+                                       FontFamily="{StaticResource DisplayFont}" Typography.NumeralAlignment="Tabular"
+                                       Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Week day strip -->
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <ItemsControl Grid.Column="0" ItemsSource="{Binding Vm.Daily.Days}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{Binding Bg}" BorderBrush="{Binding Border}" BorderThickness="1"
+                                            CornerRadius="6" Padding="4,6" Margin="0,0,6,0" Cursor="Hand" Tag="{Binding}"
+                                            MouseLeftButtonUp="OnDayTabClick">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding DayLabel}" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{Binding LabelFg}" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{Binding TotalText}" FontSize="12" FontWeight="SemiBold"
+                                                       Typography.NumeralAlignment="Tabular" Foreground="{Binding ValueFg}"
+                                                       HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border Grid.Column="1" Background="{DynamicResource SurfaceSubtleBg}" BorderBrush="{DynamicResource DividerBrush}"
+                                BorderThickness="1" CornerRadius="6" Padding="12,6" Margin="6,0,0,0">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Vm.Loc.WeekTotal}" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource InkSecondary}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="{Binding Vm.Daily.WeekTotalText}" FontSize="13" FontWeight="SemiBold"
+                                           Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource InkPrimary}"
+                                           HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Tasks worked on the selected day -->
+            <Border Grid.Row="1" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
+                    BorderThickness="1" CornerRadius="8" Margin="16,0,16,10" ClipToBounds="True">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="{DynamicResource TableHeaderBg}" BorderBrush="{DynamicResource DividerBrush}"
+                            BorderThickness="0,0,0,1" Padding="16,9">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.1*"/>
+                                <ColumnDefinition Width="1.7*"/>
+                                <ColumnDefinition Width="1.2*"/>
+                                <ColumnDefinition Width="1.5*"/>
+                                <ColumnDefinition Width="92"/>
+                                <ColumnDefinition Width="38"/>
+                                <ColumnDefinition Width="38"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{Binding Vm.Loc.ColCategory}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Vm.Loc.ColTask}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                            <TextBlock Grid.Column="2" Text="{Binding Vm.Loc.ColProject}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                            <TextBlock Grid.Column="3" Text="{Binding Vm.Loc.ColRemarks}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                            <TextBlock Grid.Column="4" Text="{Binding Vm.Loc.ColElapsed}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                    </Border>
+
+                    <ListView Grid.Row="1" x:Name="DailyList" ItemsSource="{Binding Vm.Daily.Rows}"
+                              SelectionMode="Single" BorderThickness="0" Background="Transparent"
+                              HorizontalContentAlignment="Stretch"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                              VirtualizingPanel.IsVirtualizing="True"
+                              VirtualizingPanel.VirtualizationMode="Recycling"
+                              ScrollViewer.CanContentScroll="True">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Padding" Value="16,7"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource RowDivider}"/>
+                                <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.1*"/>
+                                        <ColumnDefinition Width="1.7*"/>
+                                        <ColumnDefinition Width="1.2*"/>
+                                        <ColumnDefinition Width="1.5*"/>
+                                        <ColumnDefinition Width="92"/>
+                                        <ColumnDefinition Width="38"/>
+                                        <ColumnDefinition Width="38"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                                        <Ellipse Width="8" Height="8" Fill="{Binding CategoryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding CategoryDisplay}" FontSize="13" Foreground="{DynamicResource InkSecondary}"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Column="1" Text="{Binding TaskName}" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource InkPrimary}" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+
+                                    <TextBlock Grid.Column="2" Text="{Binding ProjectDisplay}" FontSize="13" Foreground="{DynamicResource InkSecondary}"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+
+                                    <TextBlock Grid.Column="3" Text="{Binding RemarksDisplay}" FontSize="13" Foreground="{DynamicResource InkSecondary}"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+
+                                    <TextBlock Grid.Column="4" Text="{Binding ElapsedText}" FontSize="13" FontWeight="SemiBold"
+                                               Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource InkPrimary}"
+                                               VerticalAlignment="Center"/>
+
+                                    <ui:Button Grid.Column="5" Click="OnDailyRowToggle" Tag="{Binding}" Width="30" Height="30" CornerRadius="15"
+                                               HorizontalAlignment="Center" Background="{Binding ActionBg}" MouseOverBackground="{Binding ActionBg}"
+                                               BorderThickness="0" Padding="0" IsEnabled="{Binding CanStart}">
+                                        <ui:SymbolIcon Symbol="{Binding RowSymbol}" FontSize="14" Foreground="{Binding ActionFg}"/>
+                                    </ui:Button>
+
+                                    <ui:Button Grid.Column="6" Click="OnDailyRowEdit" Tag="{Binding}" Width="30" Height="30" CornerRadius="6"
+                                               HorizontalAlignment="Center" Appearance="Secondary" Padding="0" BorderThickness="0">
+                                        <ui:SymbolIcon Symbol="Edit20" FontSize="14" Foreground="{DynamicResource InkSecondary}"/>
+                                    </ui:Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <TextBlock Grid.Row="1" Text="{Binding Vm.Daily.EmptyText}" Visibility="{Binding Vm.Daily.EmptyVisibility}"
+                               FontSize="13" Foreground="{DynamicResource InkMuted}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+
+                    <Border Grid.Row="2" Background="{DynamicResource SurfaceSubtleBg}" BorderBrush="{DynamicResource DividerBrush}"
+                            BorderThickness="0,1,0,0" Padding="16,9">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{Binding Vm.Loc.DayTotal}" FontSize="12"
+                                       Foreground="{DynamicResource InkSecondary}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Vm.Daily.DayTotalText}" FontSize="14" FontWeight="SemiBold"
+                                       Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource InkPrimary}" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
 
         <!-- Status / Summary Footer -->
         <Border Grid.Row="5" Background="{DynamicResource SurfaceSubtleBg}" BorderBrush="{DynamicResource DividerBrush}"

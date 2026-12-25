@@ -22,7 +22,6 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center">
@@ -38,12 +37,7 @@
             </StackPanel>
 
             <ProgressBar Grid.Row="1" IsIndeterminate="True" Height="3" BorderThickness="0"
-                         Background="#E8EFF7" Foreground="#005FB8" Margin="20,4,20,8"/>
-
-            <TextBlock Grid.Row="2" x:Name="AuthorText" Text="Subhodeep Dey"
-                       FontSize="11" Foreground="#6B7280"
-                       HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                       Margin="0,0,-10,-2"/>
+                         Background="#E8EFF7" Foreground="#005FB8" Margin="20,4,20,10"/>
         </Grid>
     </Border>
 </Window>

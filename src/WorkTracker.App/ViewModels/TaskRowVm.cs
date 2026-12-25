@@ -75,6 +75,11 @@ public sealed class TaskRowVm : INotifyPropertyChanged
     private long _completed;
     public long CompletedSeconds { get => _completed; set => Set(ref _completed, value); }
 
+    /// <summary>True while the user is typing in this row's elapsed box (live ticks must not overwrite it).</summary>
+    public bool IsEditingElapsed { get; set; }
+    /// <summary>Text shown in the elapsed box when editing started, used to detect a real manual change.</summary>
+    public string? ElapsedEditStartText { get; set; }
+
     private bool _running;
     public bool IsRunning
     {
@@ -168,6 +173,13 @@ public sealed class TaskRowVm : INotifyPropertyChanged
         OnPropertyChanged(nameof(ElapsedBrush));
         OnPropertyChanged(nameof(ActionBg));
         OnPropertyChanged(nameof(ActionFg));
+    }
+
+    public void RefreshElapsed()
+    {
+        OnPropertyChanged(nameof(ElapsedText));
+        OnPropertyChanged(nameof(IsOver));
+        OnPropertyChanged(nameof(ElapsedBrush));
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

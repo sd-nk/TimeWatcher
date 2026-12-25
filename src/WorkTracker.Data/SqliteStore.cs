@@ -76,7 +76,7 @@ public sealed class SqliteStore
         SqliteConnection.ClearAllPools();
     }
 
-    private const int CurrentVersion = 1;
+    private const int CurrentVersion = 2;
 
     private static readonly string[] Scripts =
     {
@@ -142,6 +142,11 @@ public sealed class SqliteStore
         CREATE INDEX IX_Entries_Task  ON TimeEntries(TaskId);
         CREATE INDEX IX_Entries_Start ON TimeEntries(StartTime);
         CREATE INDEX IX_Tasks_Name    ON Tasks(TaskName);
+        """,
+        // v2: link a project to a work category (one pair). Either side may be empty.
+        """
+        ALTER TABLE Projects ADD COLUMN CategoryId INTEGER NULL REFERENCES Categories(CategoryId);
+        CREATE INDEX IX_Projects_Category ON Projects(CategoryId);
         """
     };
 

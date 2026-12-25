@@ -8,16 +8,19 @@ public interface ICategoryRepo
     Task RenameAsync(long id, string name);
     Task DeactivateAsync(long id);
     Task<List<Category>> ListActiveAsync();
-    Task<bool> IsInUseAsync(long id);
+    Task<bool> NameExistsAsync(string name, long? exceptId);
 }
 
 public interface IProjectRepo
 {
     Task<long> AddAsync(string name);
+    Task<Project?> GetByNameAsync(string name);
+    Task SetCategoryAsync(long projectId, long? categoryId);
+    Task ClearCategoryAsync(long categoryId, long? exceptProjectId);
     Task RenameAsync(long id, string name);
     Task DeactivateAsync(long id);
     Task<List<Project>> ListActiveAsync();
-    Task<bool> IsInUseAsync(long id);
+    Task<bool> NameExistsAsync(string name, long? exceptId);
 }
 
 public interface ITaskRepo

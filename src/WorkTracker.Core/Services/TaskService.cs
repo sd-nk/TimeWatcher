@@ -6,6 +6,7 @@ namespace WorkTracker.Core.Services;
 public sealed class TaskService(ITaskRepo tasks, ICategoryRepo cats, IProjectRepo projs)
 {
     public Task<List<TaskItem>> ListAsync() => tasks.ListActiveWithElapsedAsync();
+    public Task<TaskItem?> GetAsync(long id) => tasks.GetAsync(id);
     public Task<List<Category>> CategoriesAsync() => cats.ListActiveAsync();
     public Task<List<Project>> ProjectsAsync() => projs.ListActiveAsync();
     public Task<List<string>> SuggestionsAsync() => tasks.SuggestAsync(DateTime.Now.Hour, 10);

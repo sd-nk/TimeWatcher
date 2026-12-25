@@ -108,7 +108,7 @@ public partial class MiniWindow : FluentWindow
 
         foreach (var r in Rows)
         {
-            if (r.IsRunning) r.LiveElapsedSeconds = liveSec;
+            if (r.IsRunning && !r.IsEditingElapsed) r.LiveElapsedSeconds = liveSec;
         }
     }
 

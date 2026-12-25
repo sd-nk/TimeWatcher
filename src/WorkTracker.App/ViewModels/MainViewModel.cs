@@ -13,6 +13,7 @@ namespace WorkTracker.App.ViewModels;
 public sealed class MainViewModel : INotifyPropertyChanged
 {
     public ObservableCollection<TaskRowVm> Rows { get; } = new();
+    public DailyViewModel Daily { get; } = new();
     public Loc Loc => App.Loc;
 
     private string _stopwatch = "00:00:00";
@@ -103,7 +104,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             MonthTotal = Util.Hm(_baseMonthSec + liveSec);
             foreach (var r in Rows)
             {
-                if (r.IsRunning) r.LiveElapsedSeconds = liveSec;
+                if (r.IsRunning && !r.IsEditingElapsed) r.LiveElapsedSeconds = liveSec;
             }
         }
         else
@@ -192,12 +193,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public async Task AddTaskAsync(string name, int catIdx, int projIdx, int? planned, string? remarks)
     {
-        if (string.IsNullOrWhiteSpace(name)) return;
         var catObj = catIdx >= 0 && catIdx < Categories.Count ? Categories[catIdx] : null;
         var projObj = projIdx >= 0 && projIdx < Projects.Count ? Projects[projIdx] : null;
+        // Any one of category, task name or project is enough to start tracking.
+        var trimmedName = name?.Trim() ?? "";
+        if (trimmedName.Length == 0) trimmedName = projObj?.Name ?? catObj?.Name ?? "";
+        if (trimmedName.Length == 0) return;
         long? cat = catObj?.CategoryId;
         long? prj = projObj?.ProjectId;
-        var trimmedName = name.Trim();
         var trimmedRemarks = string.IsNullOrWhiteSpace(remarks) ? null : remarks.Trim();
 
         // Optimistically show the new task immediately at the top of the list
@@ -227,6 +230,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
             var task = await App.Svc.Tasks.CreateAsync(trimmedName, cat, prj, planned, trimmedRemarks);
             await App.Svc.Timer.StartAsync(task.TaskId);
         });
+    }
+
+    /// <summary>Manually replaces today's elapsed time for one task.</summary>
+    public async Task SetElapsedAsync(TaskRowVm row, long seconds)
+    {
+        await Task.Run(async () =>
+        {
+            if (row.IsRunning) await App.Svc.Timer.PauseAsync();
+            await App.Svc.History.SetTaskElapsedForDayAsync(row.TaskId, DateTime.Today, seconds);
+        });
+        await RefreshAsync();
     }
 
     public async Task ArchiveRowAsync(TaskRowVm row)

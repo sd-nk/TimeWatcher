@@ -12,6 +12,7 @@ public partial class HistoryWindow : FluentWindow
     private enum Filter { Today, Yesterday, Week, Month, All, Custom }
     public Loc Loc => App.Loc;
     private bool _ready;
+    private int _loadVersion;
 
     public HistoryWindow()
     {
@@ -53,7 +54,8 @@ public partial class HistoryWindow : FluentWindow
             Loc["filter_today"], Loc["filter_yesterday"], Loc["filter_week"],
             Loc["filter_month"], Loc["filter_all"], Loc["filter_custom"]
         };
-        FilterBox.SelectedIndex = idx < 0 ? 0 : idx;
+        // Default to All Time so past days (yesterday and older) are always visible.
+        FilterBox.SelectedIndex = idx < 0 ? (int)Filter.All : idx;
     }
 
     private (DateTime? f, DateTime? t) Range()
@@ -72,12 +74,14 @@ public partial class HistoryWindow : FluentWindow
 
     private async Task LoadAsync()
     {
-        if (!_ready) return;
+        if (!_ready || FilterBox.SelectedIndex < 0) return;
+        var version = ++_loadVersion;
         try
         {
             var (f, t) = Range();
             var q = string.IsNullOrWhiteSpace(SearchBox.Text) ? null : SearchBox.Text;
             var rows = await Task.Run(() => App.Svc.History.QueryAsync(f, t, q));
+            if (version != _loadVersion) return; // a newer filter/query won
             var vms = rows.Select(HistoryRowVm.From).ToList();
             var view = CollectionViewSource.GetDefaultView(vms);
             view.GroupDescriptions.Clear();
@@ -92,7 +96,7 @@ public partial class HistoryWindow : FluentWindow
 
     private async void OnFilter(object s, SelectionChangedEventArgs e)
     {
-        if (!_ready) return;
+        if (!_ready || FilterBox.SelectedIndex < 0) return;
         var custom = FilterBox.SelectedIndex == (int)Filter.Custom;
         if (custom)
         {

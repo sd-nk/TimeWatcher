@@ -405,14 +405,6 @@ public static class Dialogs
             Margin = new Thickness(0, 12, 0, 10)
         };
 
-        var authorText = new TextBlock
-        {
-            Text = isJa ? "作成者: デイ シュボディープ" : "Made by Subhodeep Dey",
-            FontSize = 12.5,
-            Foreground = Res("InkPrimary"),
-            Margin = new Thickness(0, 0, 0, 3)
-        };
-
         var metaText = new TextBlock
         {
             Text = isJa ? "ローカルSQLite保存 · 英語 / 日本語" : "Local SQLite storage · English / 日本語",
@@ -423,7 +415,6 @@ public static class Dialogs
         var body = new StackPanel();
         body.Children.Add(header);
         body.Children.Add(divider);
-        body.Children.Add(authorText);
         body.Children.Add(metaText);
 
         var ok = PrimaryButton(App.Loc["close"]);
@@ -592,39 +583,6 @@ public static class Dialogs
         dlg.ShowDialog();
     }
 
-    public static void ShowSettings(Window owner)
-    {
-        Window? dlg = null;
-        var box = new TextBox
-        {
-            Text = App.Svc.IdleThresholdMinutes.ToString(),
-            Height = 32,
-            FontSize = 13
-        };
-        var panel = new StackPanel();
-        panel.Children.Add(FieldLabel(App.Loc["idle_threshold"], isFirst: true));
-        panel.Children.Add(box);
-
-        async Task SaveAsync()
-        {
-            if (int.TryParse(box.Text.Trim(), out var v) && v is >= 1 and <= 240)
-            {
-                App.Svc.IdleThresholdMinutes = v;
-                await App.Svc.Settings.SetAsync("idle_minutes", v.ToString());
-            }
-            dlg?.Close();
-        }
-
-        var cancel = SecondaryButton(App.Loc["cancel"]);
-        var save = PrimaryButton(App.Loc["save"]);
-        save.IsDefault = true;
-        cancel.Click += (_, _) => dlg?.Close();
-        save.Click += async (_, _) => await SaveAsync();
-
-        dlg = MakeDialog(owner, App.Loc["settings"], 370, 0, panel, FooterRow(cancel, save), autoHeight: true);
-        dlg.ShowDialog();
-    }
-
     public static void ShowCategories(Window owner) => ShowCategoriesAndProjects(owner, 0);
     public static void ShowProjects(Window owner) => ShowCategoriesAndProjects(owner, 1);
 
@@ -688,10 +646,11 @@ public static class Dialogs
             VerticalAlignment = VerticalAlignment.Center
         };
 
-        // --- Categories Tab Content ---
-        var catRows = new StackPanel();
-        var catInput = new TextBox { PlaceholderText = App.Loc["new_category"] };
-        var catAddBtn = new Button
+        // --- Linked pair management: category + project as one set ---
+        var pairRows = new StackPanel();
+        var catInput = new TextBox { PlaceholderText = App.Loc["pair_cat_ph"], Height = 32, FontSize = 13 };
+        var projInput = new TextBox { PlaceholderText = App.Loc["pair_proj_ph"], Height = 32, FontSize = 13 };
+        var addBtn = new Button
         {
             Background = PrimaryBg,
             MouseOverBackground = PrimaryHoverBg,
@@ -706,28 +665,51 @@ public static class Dialogs
             Content = WhitePlusIcon()
         };
 
-        async Task ReloadCatsAsync()
+        async Task ReloadAsync()
         {
-            var cats = await Task.Run(() => App.Svc.Cats.ListActiveAsync());
-            catRows.Children.Clear();
-            if (cats.Count == 0)
+            var (cats, projs) = await Task.Run(async () =>
+                (await App.Svc.Cats.ListActiveAsync(), await App.Svc.Projs.ListActiveAsync()));
+            pairRows.Children.Clear();
+
+            var categoryById = cats.ToDictionary(c => c.CategoryId);
+            var linkedCategoryIds = new HashSet<long>();
+            var items = new List<(long? CatId, long? ProjId, string? CatName, string? ProjName, string? Color)>();
+
+            foreach (var p in projs)
             {
-                catRows.Children.Add(new TextBlock
+                Category? cat = null;
+                if (p.CategoryId is long cid && categoryById.TryGetValue(cid, out var c))
+                {
+                    cat = c;
+                    linkedCategoryIds.Add(cid);
+                }
+                items.Add((p.CategoryId, p.ProjectId, cat?.Name, p.Name, cat?.Color));
+            }
+            foreach (var c in cats.Where(c => !linkedCategoryIds.Contains(c.CategoryId)))
+            {
+                items.Add((c.CategoryId, null, c.Name, null, c.Color));
+            }
+
+            if (items.Count == 0)
+            {
+                pairRows.Children.Add(new TextBlock
                 {
                     Text = App.Loc["none"],
                     Foreground = Res("InkMuted"),
                     FontSize = 13,
                     HorizontalAlignment = HorizontalAlignment.Center,
-                    Margin = new Thickness(0, 80, 0, 0)
+                    Margin = new Thickness(0, 90, 0, 0)
                 });
                 return;
             }
 
-            for (var i = 0; i < cats.Count; i++)
+            for (var i = 0; i < items.Count; i++)
             {
-                var cat = cats[i];
-                var isLast = i == cats.Count - 1;
+                var item = items[i];
+                var isLast = i == items.Count - 1;
                 var rowGrid = new Grid { Height = 38 };
+                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -736,36 +718,63 @@ public static class Dialogs
                 {
                     Width = 9,
                     Height = 9,
-                    Fill = ParseColorBrush(cat.Color),
+                    Fill = ParseColorBrush(item.Color),
                     VerticalAlignment = VerticalAlignment.Center,
-                    Margin = new Thickness(0, 0, 10, 0)
+                    Margin = new Thickness(0, 0, 8, 0)
                 };
                 Grid.SetColumn(dot, 0);
                 rowGrid.Children.Add(dot);
 
-                var nameText = new TextBlock
+                var catText = new TextBlock
                 {
-                    Text = cat.Name,
+                    Text = string.IsNullOrWhiteSpace(item.CatName) ? App.Loc["none"] : item.CatName!,
                     FontSize = 13,
-                    Foreground = Res("InkPrimary"),
+                    Foreground = string.IsNullOrWhiteSpace(item.CatName) ? Res("InkMuted") : Res("InkPrimary"),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    Margin = new Thickness(0, 0, 6, 0)
+                };
+                Grid.SetColumn(catText, 1);
+                rowGrid.Children.Add(catText);
+
+                var arrow = new TextBlock
+                {
+                    Text = "→",
+                    FontSize = 13,
+                    Foreground = Res("InkMuted"),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(0, 0, 6, 0)
+                };
+                Grid.SetColumn(arrow, 2);
+                rowGrid.Children.Add(arrow);
+
+                var projText = new TextBlock
+                {
+                    Text = string.IsNullOrWhiteSpace(item.ProjName) ? App.Loc["none"] : item.ProjName!,
+                    FontSize = 13,
+                    Foreground = string.IsNullOrWhiteSpace(item.ProjName) ? Res("InkMuted") : Res("InkPrimary"),
                     VerticalAlignment = VerticalAlignment.Center,
                     TextTrimming = TextTrimming.CharacterEllipsis
                 };
-                Grid.SetColumn(nameText, 1);
-                rowGrid.Children.Add(nameText);
+                Grid.SetColumn(projText, 3);
+                rowGrid.Children.Add(projText);
 
+                var catId = item.CatId;
+                var projId = item.ProjId;
+                var catName = item.CatName;
+                var projName = item.ProjName;
                 var delBtn = MakeRowDeleteButton(App.Loc["ok_delete"]);
                 delBtn.Click += async (_, _) =>
                 {
-                    if (await Task.Run(() => App.Svc.Cats.IsInUseAsync(cat.CategoryId)))
+                    // Deactivate only: the row stays in the database, so history keeps the name.
+                    await Task.Run(async () =>
                     {
-                        ShowInfo(dlg, App.Loc["category"], App.Loc["category_in_use"]);
-                        return;
-                    }
-                    await Task.Run(() => App.Svc.Cats.DeactivateAsync(cat.CategoryId));
-                    await ReloadCatsAsync();
+                        if (catId is long c2) await App.Svc.Cats.DeactivateAsync(c2);
+                        if (projId is long p2) await App.Svc.Projs.DeactivateAsync(p2);
+                    });
+                    await ReloadAsync();
                 };
-                Grid.SetColumn(delBtn, 2);
+                Grid.SetColumn(delBtn, 4);
                 rowGrid.Children.Add(delBtn);
 
                 var rowBorder = new Border
@@ -778,257 +787,139 @@ public static class Dialogs
                 };
                 rowBorder.MouseEnter += (_, _) => rowBorder.Background = Res("CardBg");
                 rowBorder.MouseLeave += (_, _) => rowBorder.Background = Brushes.Transparent;
-                catRows.Children.Add(rowBorder);
+
+                async Task EditThisPairAsync()
+                {
+                    Window? ed = null;
+                    var panel = new StackPanel();
+                    TextBox? catBox = null;
+                    TextBox? projBox = null;
+                    if (catId is not null)
+                    {
+                        panel.Children.Add(FieldLabel(App.Loc["col_category"], isFirst: true));
+                        catBox = new TextBox { Text = catName ?? "", Height = 32, FontSize = 13 };
+                        panel.Children.Add(catBox);
+                    }
+                    if (projId is not null)
+                    {
+                        panel.Children.Add(FieldLabel(App.Loc["col_project"], isFirst: catId is null));
+                        projBox = new TextBox { Text = projName ?? "", Height = 32, FontSize = 13 };
+                        panel.Children.Add(projBox);
+                    }
+
+                    var changed = false;
+                    var cancel = SecondaryButton(App.Loc["cancel"]);
+                    var save = PrimaryButton(App.Loc["save"]);
+                    save.IsDefault = true;
+                    cancel.Click += (_, _) => ed?.Close();
+                    save.Click += async (_, _) =>
+                    {
+                        var newCat = catBox?.Text?.Trim();
+                        var newProj = projBox?.Text?.Trim();
+                        if (catBox is not null && string.IsNullOrEmpty(newCat)) return;
+                        if (projBox is not null && string.IsNullOrEmpty(newProj)) return;
+                        try
+                        {
+                            var result = await App.Svc.Pairs.RenamePairAsync(catId, newCat, projId, newProj);
+                            if (result == Core.Services.PairRenameResult.CategoryNameExists
+                                || result == Core.Services.PairRenameResult.ProjectNameExists)
+                            {
+                                ShowInfo(ed, App.Loc["manage_cat_proj"], App.Loc["name_exists"]);
+                                return;
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            ShowInfo(ed, App.Loc["manage_cat_proj"], ex.Message);
+                            return;
+                        }
+                        changed = true;
+                        ed?.Close();
+                    };
+
+                    ed = MakeDialog(dlg, App.Loc["edit"], 400, 0, panel, FooterRow(cancel, save), autoHeight: true);
+                    ed.ShowDialog();
+                    if (changed) await ReloadAsync();
+                }
+
+                var editItem = new System.Windows.Controls.MenuItem { Header = App.Loc["edit"] };
+                editItem.Click += async (_, _) => await EditThisPairAsync();
+                var rowMenu = new ContextMenu();
+                rowMenu.Items.Add(editItem);
+                rowBorder.ContextMenu = rowMenu;
+                pairRows.Children.Add(rowBorder);
             }
         }
 
-        async Task AddCatAsync()
+        async Task AddPairAsync()
         {
-            var text = catInput.Text?.Trim();
-            if (string.IsNullOrWhiteSpace(text)) return;
+            var cat = catInput.Text?.Trim() ?? "";
+            var prj = projInput.Text?.Trim() ?? "";
+            if (cat.Length == 0 && prj.Length == 0) return;
             await Task.Run(async () =>
             {
                 var n = (await App.Svc.Cats.ListActiveAsync()).Count;
-                await App.Svc.Cats.AddAsync(text, Palette[n % Palette.Length]);
+                await App.Svc.Pairs.SavePairAsync(cat, prj, Palette[n % Palette.Length]);
             });
             catInput.Text = "";
-            await ReloadCatsAsync();
+            projInput.Text = "";
+            await ReloadAsync();
         }
 
-        catAddBtn.Click += async (_, _) => await AddCatAsync();
+        addBtn.Click += async (_, _) => await AddPairAsync();
         catInput.KeyDown += async (_, e) =>
         {
-            if (e.Key == Key.Enter) { e.Handled = true; await AddCatAsync(); }
+            if (e.Key == Key.Enter) { e.Handled = true; await AddPairAsync(); }
         };
-
-        var catAddBar = new Grid { Margin = new Thickness(0, 0, 0, 12) };
-        catAddBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        catAddBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
-        catAddBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        Grid.SetColumn(catInput, 0);
-        Grid.SetColumn(catAddBtn, 2);
-        catAddBar.Children.Add(catInput);
-        catAddBar.Children.Add(catAddBtn);
-
-        var catListFrame = new Border
-        {
-            Background = Res("SurfaceSubtleBg"),
-            BorderBrush = Res("CardBorder"),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(6),
-            Height = 230,
-            ClipToBounds = true,
-            Child = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = catRows }
-        };
-
-        var catPanel = new StackPanel();
-        catPanel.Children.Add(catAddBar);
-        catPanel.Children.Add(catListFrame);
-
-        // --- Projects Tab Content ---
-        var projRows = new StackPanel();
-        var projInput = new TextBox { PlaceholderText = App.Loc["new_project"] };
-        var projAddBtn = new Button
-        {
-            Background = PrimaryBg,
-            MouseOverBackground = PrimaryHoverBg,
-            PressedBackground = PrimaryHoverBg,
-            Foreground = Brushes.White,
-            BorderThickness = new Thickness(0),
-            Height = 32,
-            Width = 36,
-            Padding = new Thickness(0),
-            CornerRadius = new CornerRadius(4),
-            ToolTip = App.Loc["add_task"],
-            Content = WhitePlusIcon()
-        };
-
-        async Task ReloadProjsAsync()
-        {
-            var projs = await Task.Run(() => App.Svc.Projs.ListActiveAsync());
-            projRows.Children.Clear();
-            if (projs.Count == 0)
-            {
-                projRows.Children.Add(new TextBlock
-                {
-                    Text = App.Loc["none"],
-                    Foreground = Res("InkMuted"),
-                    FontSize = 13,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    Margin = new Thickness(0, 80, 0, 0)
-                });
-                return;
-            }
-
-            for (var i = 0; i < projs.Count; i++)
-            {
-                var proj = projs[i];
-                var isLast = i == projs.Count - 1;
-                var rowGrid = new Grid { Height = 38 };
-                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-                var icon = new SymbolIcon
-                {
-                    Symbol = SymbolRegular.Folder16,
-                    FontSize = 14,
-                    Foreground = Res("InkSecondary"),
-                    VerticalAlignment = VerticalAlignment.Center,
-                    Margin = new Thickness(0, 0, 10, 0)
-                };
-                Grid.SetColumn(icon, 0);
-                rowGrid.Children.Add(icon);
-
-                var nameText = new TextBlock
-                {
-                    Text = proj.Name,
-                    FontSize = 13,
-                    Foreground = Res("InkPrimary"),
-                    VerticalAlignment = VerticalAlignment.Center,
-                    TextTrimming = TextTrimming.CharacterEllipsis
-                };
-                Grid.SetColumn(nameText, 1);
-                rowGrid.Children.Add(nameText);
-
-                var delBtn = MakeRowDeleteButton(App.Loc["ok_delete"]);
-                delBtn.Click += async (_, _) =>
-                {
-                    if (await Task.Run(() => App.Svc.Projs.IsInUseAsync(proj.ProjectId)))
-                    {
-                        ShowInfo(dlg, App.Loc["col_project"], App.Loc["project_in_use"]);
-                        return;
-                    }
-                    await Task.Run(() => App.Svc.Projs.DeactivateAsync(proj.ProjectId));
-                    await ReloadProjsAsync();
-                };
-                Grid.SetColumn(delBtn, 2);
-                rowGrid.Children.Add(delBtn);
-
-                var rowBorder = new Border
-                {
-                    Padding = new Thickness(12, 0, 8, 0),
-                    Background = Brushes.Transparent,
-                    BorderBrush = Res("RowDivider"),
-                    BorderThickness = isLast ? new Thickness(0) : new Thickness(0, 0, 0, 1),
-                    Child = rowGrid
-                };
-                rowBorder.MouseEnter += (_, _) => rowBorder.Background = Res("CardBg");
-                rowBorder.MouseLeave += (_, _) => rowBorder.Background = Brushes.Transparent;
-                projRows.Children.Add(rowBorder);
-            }
-        }
-
-        async Task AddProjAsync()
-        {
-            var text = projInput.Text?.Trim();
-            if (string.IsNullOrWhiteSpace(text)) return;
-            await Task.Run(() => App.Svc.Projs.AddAsync(text));
-            projInput.Text = "";
-            await ReloadProjsAsync();
-        }
-
-        projAddBtn.Click += async (_, _) => await AddProjAsync();
         projInput.KeyDown += async (_, e) =>
         {
-            if (e.Key == Key.Enter) { e.Handled = true; await AddProjAsync(); }
+            if (e.Key == Key.Enter) { e.Handled = true; await AddPairAsync(); }
         };
 
-        var projAddBar = new Grid { Margin = new Thickness(0, 0, 0, 12) };
-        projAddBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        projAddBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
-        projAddBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        Grid.SetColumn(projInput, 0);
-        Grid.SetColumn(projAddBtn, 2);
-        projAddBar.Children.Add(projInput);
-        projAddBar.Children.Add(projAddBtn);
+        var addBar = new Grid { Margin = new Thickness(0, 0, 0, 10) };
+        addBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        addBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
+        addBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        addBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
+        addBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        Grid.SetColumn(catInput, 0);
+        Grid.SetColumn(projInput, 2);
+        Grid.SetColumn(addBtn, 4);
+        addBar.Children.Add(catInput);
+        addBar.Children.Add(projInput);
+        addBar.Children.Add(addBtn);
 
-        var projListFrame = new Border
+        var hint = new TextBlock
+        {
+            Text = App.Loc["pair_hint"],
+            FontSize = 11.5,
+            Foreground = Res("InkMuted"),
+            TextWrapping = TextWrapping.Wrap,
+            LineHeight = 17,
+            Margin = new Thickness(0, 0, 0, 10)
+        };
+
+        var listFrame = new Border
         {
             Background = Res("SurfaceSubtleBg"),
             BorderBrush = Res("CardBorder"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(6),
-            Height = 230,
+            Height = 250,
             ClipToBounds = true,
-            Child = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = projRows }
+            Child = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = pairRows }
         };
-
-        var projPanel = new StackPanel();
-        projPanel.Children.Add(projAddBar);
-        projPanel.Children.Add(projListFrame);
-
-        // --- Clean Windows 11 Top Tabs ---
-        var tabCatIndicator = new Border { Height = 2, CornerRadius = new CornerRadius(1), Margin = new Thickness(0, 6, 0, 0) };
-        var tabProjIndicator = new Border { Height = 2, CornerRadius = new CornerRadius(1), Margin = new Thickness(0, 6, 0, 0) };
-
-        var tabCatText = new TextBlock { Text = App.Loc["col_category"], FontSize = 13, HorizontalAlignment = HorizontalAlignment.Center };
-        var tabProjText = new TextBlock { Text = App.Loc["col_project"], FontSize = 13, HorizontalAlignment = HorizontalAlignment.Center };
-
-        var tabCatBtn = new Button
-        {
-            Appearance = ControlAppearance.Transparent,
-            BorderThickness = new Thickness(0),
-            Padding = new Thickness(14, 6, 14, 0),
-            Margin = new Thickness(0, 0, 4, 0),
-            Content = new StackPanel { Children = { tabCatText, tabCatIndicator } }
-        };
-        var tabProjBtn = new Button
-        {
-            Appearance = ControlAppearance.Transparent,
-            BorderThickness = new Thickness(0),
-            Padding = new Thickness(14, 6, 14, 0),
-            Content = new StackPanel { Children = { tabProjText, tabProjIndicator } }
-        };
-
-        void SelectTab(int index)
-        {
-            var isCat = index == 0;
-            catPanel.Visibility = isCat ? Visibility.Visible : Visibility.Collapsed;
-            projPanel.Visibility = isCat ? Visibility.Collapsed : Visibility.Visible;
-
-            tabCatText.FontWeight = isCat ? FontWeights.SemiBold : FontWeights.Normal;
-            tabCatText.Foreground = isCat ? Res("InkPrimary") : Res("InkSecondary");
-            tabCatIndicator.Background = isCat ? Res("AccentBlue") : Brushes.Transparent;
-
-            tabProjText.FontWeight = !isCat ? FontWeights.SemiBold : FontWeights.Normal;
-            tabProjText.Foreground = !isCat ? Res("InkPrimary") : Res("InkSecondary");
-            tabProjIndicator.Background = !isCat ? Res("AccentBlue") : Brushes.Transparent;
-        }
-
-        tabCatBtn.Click += (_, _) => SelectTab(0);
-        tabProjBtn.Click += (_, _) => SelectTab(1);
-
-        var tabBar = new StackPanel { Orientation = Orientation.Horizontal };
-        tabBar.Children.Add(tabCatBtn);
-        tabBar.Children.Add(tabProjBtn);
-
-        var tabHeader = new Border
-        {
-            BorderBrush = Res("DividerBrush"),
-            BorderThickness = new Thickness(0, 0, 0, 1),
-            Margin = new Thickness(0, -4, 0, 14),
-            Child = tabBar
-        };
-
-        var contentHost = new Grid();
-        contentHost.Children.Add(catPanel);
-        contentHost.Children.Add(projPanel);
 
         var rootPanel = new StackPanel();
-        rootPanel.Children.Add(tabHeader);
-        rootPanel.Children.Add(contentHost);
+        rootPanel.Children.Add(addBar);
+        rootPanel.Children.Add(hint);
+        rootPanel.Children.Add(listFrame);
 
-        SelectTab(initialTab);
-
-        dlg = MakeDialog(owner, App.Loc["manage_cat_proj"], 440, 420, rootPanel);
-        dlg.Loaded += async (_, _) =>
-        {
-            await ReloadCatsAsync();
-            await ReloadProjsAsync();
-        };
+        dlg = MakeDialog(owner, App.Loc["manage_cat_proj"], 480, 420, rootPanel);
+        dlg.Loaded += async (_, _) => await ReloadAsync();
         dlg.ShowDialog();
     }
+
 
     public static async Task<bool> ShowEditTaskAsync(Window owner, TaskRowVm row)
     {
@@ -1084,36 +975,6 @@ public static class Dialogs
         dlg = MakeDialog(owner, App.Loc["edit_task"], 420, 465, panel, FooterRow(cancel, save));
         dlg.ShowDialog();
         return saved;
-    }
-
-    public static async void ShowIdle(Window? owner, IdlePeriod p)
-    {
-        var mins = Math.Max(1, (int)(p.EndTime - p.StartTime).TotalMinutes);
-        var cls = IdleClassification.Break;
-        Window? dlg = null;
-        var text = new TextBlock
-        {
-            Text = string.Format(App.Loc["idle_msg"], $"{mins} {App.Loc["min"]}"),
-            TextWrapping = TextWrapping.Wrap,
-            Foreground = Res("InkPrimary"),
-            FontSize = 13,
-            LineHeight = 20
-        };
-        var bBreak = SecondaryButton(App.Loc["idle_break"]);
-        var bMeet = SecondaryButton(App.Loc["idle_meeting"]);
-        var bWork = PrimaryButton(App.Loc["idle_working"]);
-        bWork.Click += (_, _) => { cls = IdleClassification.WasWorking; dlg?.Close(); };
-        bBreak.Click += (_, _) => { cls = IdleClassification.Break; dlg?.Close(); };
-        bMeet.Click += (_, _) => { cls = IdleClassification.MeetingOutside; dlg?.Close(); };
-
-        dlg = MakeDialog(owner, App.Loc["idle_title"], 460, 0, text, FooterRow(bBreak, bMeet, bWork), autoHeight: true);
-        dlg.ShowDialog();
-
-        await App.Svc.Idles.ClassifyAsync(p.IdleId, cls);
-        if (cls == IdleClassification.WasWorking && p.TaskId is long tid && tid > 0)
-        {
-            await App.Svc.History.AddManualAsync(tid, p.StartTime, p.EndTime);
-        }
     }
 
     public static async void ShowForgotten(Window? owner, TimeEntry e)

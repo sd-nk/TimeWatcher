@@ -16,6 +16,8 @@ public class Project
 {
     public long ProjectId { get; set; }
     public string Name { get; set; } = "";
+    public long? CategoryId { get; set; }
+    public string? CategoryName { get; set; }
     public DateTime CreatedAt { get; set; }
     public bool IsActive { get; set; } = true;
 }
