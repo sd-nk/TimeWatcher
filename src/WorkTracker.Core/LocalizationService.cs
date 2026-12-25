@@ -11,7 +11,7 @@ namespace WorkTracker.Core.Services;
 public sealed class Loc : INotifyPropertyChanged
 {
     private Dictionary<string, string> _strings = new();
-    public string Language { get; private set; } = "en-US";
+    public string Language { get; private set; } = "ja-JP";
     public event PropertyChangedEventHandler? PropertyChanged;
     public event Action? LanguageChanged;
 

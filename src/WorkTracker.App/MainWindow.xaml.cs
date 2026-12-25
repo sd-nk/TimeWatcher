@@ -19,8 +19,18 @@ public partial class MainWindow : FluentWindow
     private string? _autoCatName;
     private string? _autoProjName;
 
+    public ColumnLayout CumCols { get; } = ColumnLayout.Create(
+        ("Category", 140, 64, 600), ("Task", 240, 90, 900), ("Project", 160, 64, 600),
+        ("Planned", 104, 100, 220), ("Elapsed", 102, 92, 220), ("Remarks", 200, 64, 900));
+
+    public ColumnLayout DailyCols { get; } = ColumnLayout.Create(
+        ("Category", 165, 64, 600), ("Task", 250, 90, 900), ("Project", 175, 64, 600),
+        ("Remarks", 220, 64, 900), ("Elapsed", 92, 80, 220));
+
     public MainWindow()
     {
+        Resources["CumCols"] = CumCols;
+        Resources["DailyCols"] = DailyCols;
         InitializeComponent();
         DataContext = this;
         FitToScreen();

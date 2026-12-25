@@ -2,6 +2,7 @@
                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:local="clr-namespace:WorkTracker.App"
                  Title="Work Tracker"
                  Icon="pack://application:,,,/Assets/app.ico"
                  Width="1060" Height="650"
@@ -156,11 +157,16 @@
                 </ui:Button>
 
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="18,0">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                    <Grid Margin="0,0,0,2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
                         <Ellipse Width="8" Height="8" Fill="{Binding Vm.StatusColor}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <TextBlock Text="{Binding Vm.CurrentTaskName}" FontSize="15" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource InkPrimary}" TextTrimming="CharacterEllipsis"/>
-                    </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding Vm.CurrentTaskName}" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource InkPrimary}" TextTrimming="CharacterEllipsis"
+                                   local:AutoToolTip.IsEnabled="True"/>
+                    </Grid>
                     <TextBlock Text="{Binding Vm.StopwatchText}" FontSize="36" FontWeight="SemiBold"
                                FontFamily="{StaticResource DisplayFont}" Typography.NumeralAlignment="Tabular"
                                Foreground="{DynamicResource InkPrimary}"/>
@@ -233,12 +239,12 @@
                         BorderThickness="0,0,0,1" Padding="16,9">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1*"/>
-                            <ColumnDefinition Width="1.8*"/>
-                            <ColumnDefinition Width="1.2*"/>
-                            <ColumnDefinition Width="104"/>
-                            <ColumnDefinition Width="102"/>
-                            <ColumnDefinition Width="1.5*"/>
+                            <ColumnDefinition Width="{Binding [Category], Source={StaticResource CumCols}}"/>
+                            <ColumnDefinition Width="{Binding [Task], Source={StaticResource CumCols}}"/>
+                            <ColumnDefinition Width="{Binding [Project], Source={StaticResource CumCols}}"/>
+                            <ColumnDefinition Width="{Binding [Planned], Source={StaticResource CumCols}}"/>
+                            <ColumnDefinition Width="{Binding [Elapsed], Source={StaticResource CumCols}}"/>
+                            <ColumnDefinition Width="{Binding [Remarks], Source={StaticResource CumCols}}"/>
                             <ColumnDefinition Width="48"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="{Binding Vm.Loc.ColCategory}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
@@ -248,6 +254,12 @@
                         <TextBlock Grid.Column="4" Text="{Binding Vm.Loc.ColElapsed}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" TextTrimming="CharacterEllipsis"/>
                         <TextBlock Grid.Column="5" Text="{Binding Vm.Loc.ColRemarks}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
                         <TextBlock Grid.Column="6" Text="{Binding Vm.Loc.ColAction}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <Thumb Grid.Column="0" Style="{StaticResource ColumnResizeThumb}" local:ColumnResize.Layout="{StaticResource CumCols}" local:ColumnResize.Column="Category"/>
+                        <Thumb Grid.Column="1" Style="{StaticResource ColumnResizeThumb}" local:ColumnResize.Layout="{StaticResource CumCols}" local:ColumnResize.Column="Task"/>
+                        <Thumb Grid.Column="2" Style="{StaticResource ColumnResizeThumb}" local:ColumnResize.Layout="{StaticResource CumCols}" local:ColumnResize.Column="Project"/>
+                        <Thumb Grid.Column="3" Style="{StaticResource ColumnResizeThumb}" local:ColumnResize.Layout="{StaticResource CumCols}" local:ColumnResize.Column="Planned"/>
+                        <Thumb Grid.Column="4" Style="{StaticResource ColumnResizeThumb}" local:ColumnResize.Layout="{StaticResource CumCols}" local:ColumnResize.Column="Elapsed"/>
+                        <Thumb Grid.Column="5" Style="{StaticResource ColumnResizeThumb}" local:ColumnResize.Layout="{StaticResource CumCols}" local:ColumnResize.Column="Remarks"/>
                     </Grid>
                 </Border>
 
@@ -255,12 +267,11 @@
                 <ListView Grid.Row="1" x:Name="TaskList" ItemsSource="{Binding Vm.Rows}"
                           SelectionMode="Single" BorderThickness="0" Background="Transparent"
                           HorizontalContentAlignment="Stretch"
-                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
                           SelectionChanged="OnTaskSelectionChanged"
                           MouseDoubleClick="OnTaskDoubleClick"
-                          VirtualizingPanel.IsVirtualizing="True"
-                          VirtualizingPanel.VirtualizationMode="Recycling"
-                          ScrollViewer.CanContentScroll="True">
+                          VirtualizingPanel.IsVirtualizing="False"
+                          ScrollViewer.CanContentScroll="False">
                     <ListView.ContextMenu>
                         <ContextMenu>
                             <MenuItem Header="{Binding Vm.Loc.EditTask}" Click="OnEditTaskMenu"/>
@@ -281,27 +292,34 @@
                         <DataTemplate>
                             <Grid VerticalAlignment="Center">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="1*"/>
-                                    <ColumnDefinition Width="1.8*"/>
-                                    <ColumnDefinition Width="1.2*"/>
-                                    <ColumnDefinition Width="104"/>
-                                    <ColumnDefinition Width="102"/>
-                                    <ColumnDefinition Width="1.5*"/>
+                                    <ColumnDefinition Width="{Binding [Category], Source={StaticResource CumCols}}"/>
+                                    <ColumnDefinition Width="{Binding [Task], Source={StaticResource CumCols}}"/>
+                                    <ColumnDefinition Width="{Binding [Project], Source={StaticResource CumCols}}"/>
+                                    <ColumnDefinition Width="{Binding [Planned], Source={StaticResource CumCols}}"/>
+                                    <ColumnDefinition Width="{Binding [Elapsed], Source={StaticResource CumCols}}"/>
+                                    <ColumnDefinition Width="{Binding [Remarks], Source={StaticResource CumCols}}"/>
                                     <ColumnDefinition Width="48"/>
                                 </Grid.ColumnDefinitions>
 
-                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                                <Grid Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
                                     <Ellipse Width="8" Height="8" Fill="{Binding CategoryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <TextBlock Text="{Binding CategoryDisplay}" FontSize="13" Foreground="{DynamicResource InkSecondary}"
-                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding CategoryDisplay}" FontSize="13" Foreground="{DynamicResource InkSecondary}"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               local:AutoToolTip.IsEnabled="True"/>
+                                </Grid>
 
                                 <TextBlock Grid.Column="1" Text="{Binding TaskName}" FontSize="13" FontWeight="SemiBold"
                                            Foreground="{DynamicResource InkPrimary}" VerticalAlignment="Center"
-                                           TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                                           TextTrimming="CharacterEllipsis" Margin="0,0,8,0"
+                                           local:AutoToolTip.IsEnabled="True"/>
 
                                 <TextBlock Grid.Column="2" Text="{Binding ProjectDisplay}" FontSize="13" Foreground="{DynamicResource InkSecondary}"
-                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"
+                                           local:AutoToolTip.IsEnabled="True"/>
 
                                 <!-- Planned Time inline numeric - / + -->
                                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
@@ -332,7 +350,8 @@
                                 </Border>
 
                                 <TextBlock Grid.Column="5" Text="{Binding RemarksDisplay}" FontSize="13" Foreground="{DynamicResource InkSecondary}"
-                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"
+                                           local:AutoToolTip.IsEnabled="True"/>
 
                                 <ui:Button Grid.Column="6" Click="OnRowToggle" Tag="{Binding}" Width="30" Height="30" CornerRadius="15"
                                            HorizontalAlignment="Center" Background="{Binding ActionBg}" MouseOverBackground="{Binding ActionBg}"
@@ -448,11 +467,11 @@
                             BorderThickness="0,0,0,1" Padding="16,9">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="1.1*"/>
-                                <ColumnDefinition Width="1.7*"/>
-                                <ColumnDefinition Width="1.2*"/>
-                                <ColumnDefinition Width="1.5*"/>
-                                <ColumnDefinition Width="92"/>
+                                <ColumnDefinition Width="{Binding [Category], Source={StaticResource DailyCols}}"/>
+                                <ColumnDefinition Width="{Binding [Task], Source={StaticResource DailyCols}}"/>
+                                <ColumnDefinition Width="{Binding [Project], Source={StaticResource DailyCols}}"/>
+                                <ColumnDefinition Width="{Binding [Remarks], Source={StaticResource DailyCols}}"/>
+                                <ColumnDefinition Width="{Binding [Elapsed], Source={StaticResource DailyCols}}"/>
                                 <ColumnDefinition Width="38"/>
                                 <ColumnDefinition Width="38"/>
                             </Grid.ColumnDefinitions>
@@ -461,16 +480,20 @@
                             <TextBlock Grid.Column="2" Text="{Binding Vm.Loc.ColProject}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
                             <TextBlock Grid.Column="3" Text="{Binding Vm.Loc.ColRemarks}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
                             <TextBlock Grid.Column="4" Text="{Binding Vm.Loc.ColElapsed}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource InkSecondary}" TextTrimming="CharacterEllipsis"/>
+                            <Thumb Grid.Column="0" Style="{StaticResource ColumnResizeThumb}" local:ColumnResize.Layout="{StaticResource DailyCols}" local:ColumnResize.Column="Category"/>
+                            <Thumb Grid.Column="1" Style="{StaticResource ColumnResizeThumb}" local:ColumnResize.Layout="{StaticResource DailyCols}" local:ColumnResize.Column="Task"/>
+                            <Thumb Grid.Column="2" Style="{StaticResource ColumnResizeThumb}" local:ColumnResize.Layout="{StaticResource DailyCols}" local:ColumnResize.Column="Project"/>
+                            <Thumb Grid.Column="3" Style="{StaticResource ColumnResizeThumb}" local:ColumnResize.Layout="{StaticResource DailyCols}" local:ColumnResize.Column="Remarks"/>
+                            <Thumb Grid.Column="4" Style="{StaticResource ColumnResizeThumb}" local:ColumnResize.Layout="{StaticResource DailyCols}" local:ColumnResize.Column="Elapsed"/>
                         </Grid>
                     </Border>
 
                     <ListView Grid.Row="1" x:Name="DailyList" ItemsSource="{Binding Vm.Daily.Rows}"
                               SelectionMode="Single" BorderThickness="0" Background="Transparent"
                               HorizontalContentAlignment="Stretch"
-                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                              VirtualizingPanel.IsVirtualizing="True"
-                              VirtualizingPanel.VirtualizationMode="Recycling"
-                              ScrollViewer.CanContentScroll="True">
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              VirtualizingPanel.IsVirtualizing="False"
+                              ScrollViewer.CanContentScroll="False">
                         <ListView.ItemContainerStyle>
                             <Style TargetType="ListViewItem">
                                 <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -483,30 +506,38 @@
                             <DataTemplate>
                                 <Grid VerticalAlignment="Center">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="1.1*"/>
-                                        <ColumnDefinition Width="1.7*"/>
-                                        <ColumnDefinition Width="1.2*"/>
-                                        <ColumnDefinition Width="1.5*"/>
-                                        <ColumnDefinition Width="92"/>
+                                        <ColumnDefinition Width="{Binding [Category], Source={StaticResource DailyCols}}"/>
+                                        <ColumnDefinition Width="{Binding [Task], Source={StaticResource DailyCols}}"/>
+                                        <ColumnDefinition Width="{Binding [Project], Source={StaticResource DailyCols}}"/>
+                                        <ColumnDefinition Width="{Binding [Remarks], Source={StaticResource DailyCols}}"/>
+                                        <ColumnDefinition Width="{Binding [Elapsed], Source={StaticResource DailyCols}}"/>
                                         <ColumnDefinition Width="38"/>
                                         <ColumnDefinition Width="38"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                                    <Grid Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
                                         <Ellipse Width="8" Height="8" Fill="{Binding CategoryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <TextBlock Text="{Binding CategoryDisplay}" FontSize="13" Foreground="{DynamicResource InkSecondary}"
-                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding CategoryDisplay}" FontSize="13" Foreground="{DynamicResource InkSecondary}"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                   local:AutoToolTip.IsEnabled="True"/>
+                                    </Grid>
 
                                     <TextBlock Grid.Column="1" Text="{Binding TaskName}" FontSize="13" FontWeight="SemiBold"
                                                Foreground="{DynamicResource InkPrimary}" VerticalAlignment="Center"
-                                               TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                                               TextTrimming="CharacterEllipsis" Margin="0,0,8,0"
+                                               local:AutoToolTip.IsEnabled="True"/>
 
                                     <TextBlock Grid.Column="2" Text="{Binding ProjectDisplay}" FontSize="13" Foreground="{DynamicResource InkSecondary}"
-                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"
+                                               local:AutoToolTip.IsEnabled="True"/>
 
                                     <TextBlock Grid.Column="3" Text="{Binding RemarksDisplay}" FontSize="13" Foreground="{DynamicResource InkSecondary}"
-                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"
+                                               local:AutoToolTip.IsEnabled="True"/>
 
                                     <TextBlock Grid.Column="4" Text="{Binding ElapsedText}" FontSize="13" FontWeight="SemiBold"
                                                Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource InkPrimary}"

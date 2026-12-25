@@ -39,7 +39,7 @@ public partial class App : Application
             var st = new SqliteStore();
             st.Migrate();
             var set = new SettingsRepo(st);
-            var l = await set.GetAsync("language") ?? "en-US";
+            var l = await set.GetAsync("language") ?? "ja-JP";
             var th = await set.GetAsync("theme") ?? "light";
             return (st, set, l, th);
         });

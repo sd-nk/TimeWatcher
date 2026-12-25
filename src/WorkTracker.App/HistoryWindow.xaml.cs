@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Media;
 using WorkTracker.App.ViewModels;
 using WorkTracker.Core.Services;
 using Wpf.Ui.Controls;
@@ -14,8 +16,14 @@ public partial class HistoryWindow : FluentWindow
     private bool _ready;
     private int _loadVersion;
 
+    public ColumnLayout HistoryCols { get; } = ColumnLayout.Create(
+        ("Date", 92, 76, 220), ("Start", 58, 48, 120), ("End", 58, 48, 120),
+        ("Category", 115, 64, 500), ("Task", 175, 90, 800), ("Project", 125, 64, 500),
+        ("Planned", 66, 56, 140), ("Actual", 72, 60, 140), ("Remarks", 150, 64, 800));
+
     public HistoryWindow()
     {
+        Resources["HistoryCols"] = HistoryCols;
         InitializeComponent();
         DataContext = this;
         FitToScreen();
@@ -157,5 +165,24 @@ public partial class HistoryWindow : FluentWindow
         {
             Dialogs.ShowInfo(this, Loc["add_entry"], ex.Message);
         }
+    }
+
+    private void OnRowDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is not DependencyObject source) return;
+        var item = FindAncestor<System.Windows.Controls.ListViewItem>(source);
+        if (item?.DataContext is not HistoryRowVm row) return;
+        e.Handled = true;
+        Dialogs.ShowEntryDetails(this, row);
+    }
+
+    private static T? FindAncestor<T>(DependencyObject? current) where T : DependencyObject
+    {
+        while (current is not null)
+        {
+            if (current is T match) return match;
+            current = VisualTreeHelper.GetParent(current);
+        }
+        return null;
     }
 }

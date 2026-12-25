@@ -1026,6 +1026,69 @@ public static class Dialogs
         return saved;
     }
 
+    /// <summary>Read-only detail dialog shown when a history row is double-clicked.</summary>
+    public static void ShowEntryDetails(Window? owner, HistoryRowVm row)
+    {
+        Window? dlg = null;
+        var fields = new (string Label, string Value)[]
+        {
+            (App.Loc["date"], row.Date),
+            (App.Loc["start_time"], row.Start),
+            (App.Loc["end_time"], row.End),
+            (App.Loc["col_category"], row.Category),
+            (App.Loc["col_task"], row.Task),
+            (App.Loc["col_project"], row.Project),
+            (App.Loc["col_planned"], row.Planned),
+            (App.Loc["actual"], row.Actual),
+            (App.Loc["col_remarks"], row.Remarks)
+        };
+
+        var panel = new StackPanel();
+        for (var i = 0; i < fields.Length; i++)
+        {
+            var (label, value) = fields[i];
+            if (i > 0)
+            {
+                panel.Children.Add(new Border
+                {
+                    Height = 1,
+                    Background = Res("RowDivider"),
+                    Margin = new Thickness(0, 9, 0, 9)
+                });
+            }
+            panel.Children.Add(new TextBlock
+            {
+                Text = label,
+                FontSize = 11.5,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = Res("InkSecondary")
+            });
+            panel.Children.Add(new TextBlock
+            {
+                Text = string.IsNullOrEmpty(value) ? "—" : value,
+                FontSize = 13,
+                Foreground = Res("InkPrimary"),
+                TextWrapping = TextWrapping.Wrap,
+                LineHeight = 19,
+                Margin = new Thickness(0, 3, 0, 0)
+            });
+        }
+
+        var scroll = new ScrollViewer
+        {
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            MaxHeight = 400,
+            Content = panel
+        };
+
+        var ok = PrimaryButton(App.Loc["close"]);
+        ok.IsDefault = true;
+        ok.Click += (_, _) => dlg?.Close();
+
+        dlg = MakeDialog(owner, App.Loc["history"], 430, 0, scroll, FooterRow(ok), autoHeight: true);
+        dlg.ShowDialog();
+    }
+
     public static async Task<bool> ShowEditEntryAsync(Window owner, HistoryRowVm row)
     {
         var cats = await App.Svc.Cats.ListActiveAsync();

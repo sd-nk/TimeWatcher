@@ -286,6 +286,30 @@
                 </Setter>
             </Style>
 
+            <!-- Column border drag handle for resizable table columns (Excel-like) -->
+            <Style x:Key="ColumnResizeThumb" TargetType="Thumb">
+                <Setter Property="Width" Value="9" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Cursor" Value="SizeWE" />
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="Margin" Value="0,-9,-4,-9" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Thumb">
+                            <Border Background="Transparent">
+                                <Border x:Name="Line" Width="1" Background="{DynamicResource DividerBrush}"
+                                        HorizontalAlignment="Right" Margin="0,0,4,0" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Line" Property="Background" Value="{DynamicResource AccentBlue}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
             <!-- Reusable Hairline Separators -->
             <Style x:Key="ToolbarSeparatorStyle" TargetType="Border">
                 <Setter Property="Width" Value="1" />
