@@ -91,6 +91,8 @@
   "help_basics_edit_body": "Double-click any task row or right-click and choose 'Edit Task' to update its name, category, project, planned minutes, or remarks.",
   "help_basics_delete_title": "Resetting & Archiving Tasks",
   "help_basics_delete_body": "Right-click a task and choose 'Reset' to clear only today's elapsed time for that task (previous days stay intact). Select a row (the Delete button turns red when active) and click Delete—or press the Delete key—to archive it while keeping past records in History and Graphs. Click anywhere outside the table or press Esc to deselect.",
+  "help_basics_columns_title": "Resizing Columns & Reading Long Text",
+  "help_basics_columns_body": "Drag the border between two column headers to make a column wider or narrower, as in Excel. A blue line shows the border under the mouse, and all rows resize together. When the columns are wider than the window, a horizontal scrollbar appears at the bottom. If a cell text is cut off with '...', move the mouse over it to see the full text in a tooltip. This works in the task list, the daily list and History.",
   "help_timer_planned_title": "Planned Time & Overtime Alert",
   "help_timer_planned_body": "Adjust a task's planned minutes inline using the '−' / '+' buttons (±5 min) or type directly into the box and press Enter or click outside to save. When Elapsed time exceeds Planned time, the elapsed clock turns red. To change today's Elapsed time manually, click the elapsed box on a row and type the correct time (1:30:00, 1:30 or 45 for minutes), then press Enter.",
   "help_timer_midnight_title": "Automatic Midnight Reset",
@@ -102,7 +104,7 @@
   "help_timer_mini_title": "Mini Mode & Pin on Top",
   "help_timer_mini_body": "Open File → Mini Mode for a compact floating window with a live task list and Play/Pause button on every row. Click the Pin icon in the Mini Mode title bar to keep it always on top (highlighted) or unpin it to act like a normal window.",
   "help_analytics_history_title": "History & Filtering",
-  "help_analytics_history_body": "Use the Accumulated / Daily switch at the top right to change the main screen. Accumulated shows today's running totals for all tasks. Daily shows one day at a time with a week strip, previous / next day buttons, day totals and week totals. Open History from the toolbar to inspect every recorded session grouped by date, filter by Today, Yesterday, This Week, This Month, All Time, or a Custom Range, and search by keyword.",
+  "help_analytics_history_body": "Use the Accumulated / Daily switch at the top right to change the main screen. Accumulated shows today's running totals for all tasks. Daily shows one day at a time with a week strip, previous / next day buttons, day totals and week totals. In Daily view, click 'Today' to open a calendar and choose any date; the daily view then shows that day. Open History from the toolbar to inspect every recorded session grouped by date, filter by Today, Yesterday, This Week, This Month, All Time, or a Custom Range, and search by keyword. Double-click a history row to open a popup with all details, including the full remarks.",
   "help_analytics_manual_title": "Manual Sessions & Editing",
   "help_analytics_manual_body": "Inside History, click 'Add Session' to log work done offline, or select rows to Edit start/end times and metadata, or Delete unwanted entries.",
   "help_analytics_graphs_title": "Visual Graphs",
@@ -112,7 +114,7 @@
   "help_data_export_title": "CSV Export, Backup, Restore & Reset All",
   "help_data_export_body": "From the File menu, export all work logs to UTF-8 CSV for Excel/reporting, create a timestamped SQLite backup, restore from a backup, or choose 'Reset All' to reset today's elapsed time to 00:00:00 for all tasks without affecting previous days.",
   "help_data_prefs_title": "Light / Dark Theme & Bilingual UI",
-  "help_data_prefs_body": "Switch between English and 日本語 anytime using the top-right toggle without restarting or changing your task data. Use File → Light / Dark Theme Switch to toggle themes.",
+  "help_data_prefs_body": "The app starts in Japanese by default. Switch between English and 日本語 anytime using the top-right toggle without restarting or changing your task data; the chosen language is saved for the next start. Use File → Light / Dark Theme Switch to toggle themes.",
   "help_data_shortcuts_title": "Keyboard Shortcuts",
   "help_data_shortcuts_body": "• Space: Start / pause the active or selected task timer\n• ↑ / ↓ Arrow keys: Move selection up or down in the task list\n• Delete: Archive the selected task\n• Enter (in task entry / planned box): Add task or save planned minutes\n• Esc: Clear task selection or close dialogs",
   "none": "—",
@@ -140,5 +142,6 @@
   "pair_cat_ph": "Category (optional)",
   "pair_proj_ph": "Project (optional)",
   "pair_hint": "Register a category and a project as a pair. One side alone is also OK. When registered as a pair, selecting either one in the timer entry bar fills the other automatically. Right-click a row to edit its names.",
-  "name_exists": "That name is already used. Choose a different name."
+  "name_exists": "That name is already used. Choose a different name.",
+  "pick_date": "Pick a date from the calendar"
 }

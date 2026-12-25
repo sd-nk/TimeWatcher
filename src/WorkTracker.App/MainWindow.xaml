@@ -392,8 +392,15 @@
                                        ToolTip="{Binding Vm.Loc.NextDay}">
                                 <ui:SymbolIcon Symbol="ArrowRight20" FontSize="14"/>
                             </ui:Button>
-                            <ui:Button Appearance="Secondary" Content="{Binding Vm.Loc.TodayBtn}" Click="OnDailyToday"
-                                       Height="32" Padding="12,0" CornerRadius="4" FontSize="12" Margin="8,0,0,0"/>
+                            <ui:Button x:Name="BtnDailyCalendar" Appearance="Secondary" Content="{Binding Vm.Loc.TodayBtn}" Click="OnDailyToday"
+                                       Height="32" Padding="12,0" CornerRadius="4" FontSize="12" Margin="8,0,0,0"
+                                       ToolTip="{Binding Vm.Loc.PickDate}"/>
+                            <Popup x:Name="DailyCalendarPopup" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                                <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
+                                        BorderThickness="1" CornerRadius="8" Padding="6" Margin="0,4,0,8">
+                                    <Calendar x:Name="DailyCalendar" SelectedDatesChanged="OnDailyCalendarSelected"/>
+                                </Border>
+                            </Popup>
                         </StackPanel>
 
                         <TextBlock Grid.Column="1" Text="{Binding Vm.Daily.Title}" FontSize="16" FontWeight="SemiBold"

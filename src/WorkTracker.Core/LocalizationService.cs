@@ -79,6 +79,7 @@ public sealed class Loc : INotifyPropertyChanged
     public string DayTotal => this["day_total"];
     public string WeekTotal => this["week_total"];
     public string EditElapsedHint => this["edit_elapsed_hint"];
+    public string PickDate => this["pick_date"];
 
     public void Load(string language, Action<string, string> persist)
     {

@@ -501,7 +501,8 @@ public static class Dialogs
                 ("help_basics_add_title", "help_basics_add_body"),
                 ("help_basics_run_title", "help_basics_run_body"),
                 ("help_basics_edit_title", "help_basics_edit_body"),
-                ("help_basics_delete_title", "help_basics_delete_body"))),
+                ("help_basics_delete_title", "help_basics_delete_body"),
+                ("help_basics_columns_title", "help_basics_columns_body"))),
             ("help_tab_timer", BuildTabContent(
                 ("help_timer_planned_title", "help_timer_planned_body"),
                 ("help_timer_midnight_title", "help_timer_midnight_body"),

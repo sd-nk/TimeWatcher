@@ -575,7 +575,21 @@ public partial class MainWindow : FluentWindow
 
     private async void OnDailyPrev(object sender, RoutedEventArgs e) => await Vm.Daily.ShiftAsync(-1);
     private async void OnDailyNext(object sender, RoutedEventArgs e) => await Vm.Daily.ShiftAsync(1);
-    private async void OnDailyToday(object sender, RoutedEventArgs e) => await Vm.Daily.GoTodayAsync();
+    private void OnDailyToday(object sender, RoutedEventArgs e)
+    {
+        // Open a calendar on the currently shown day so the user can jump to any date.
+        DailyCalendar.SelectedDate = Vm.Daily.SelectedDate;
+        DailyCalendar.DisplayDate = Vm.Daily.SelectedDate;
+        DailyCalendarPopup.PlacementTarget = (UIElement)sender;
+        DailyCalendarPopup.IsOpen = true;
+    }
+
+    private async void OnDailyCalendarSelected(object? sender, SelectionChangedEventArgs e)
+    {
+        if (DailyCalendar.SelectedDate is not DateTime date) return;
+        DailyCalendarPopup.IsOpen = false;
+        await Vm.Daily.SelectDateAsync(date);
+    }
 
     private async void OnDayTabClick(object sender, MouseButtonEventArgs e)
     {
